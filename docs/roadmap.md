@@ -17,7 +17,7 @@ Each step delivers something that works in the app and is committed directly to 
 
 - [x] Routing (React Router, declarative mode)
 - [x] Layout with main navigation: Planner, Recipes, Prep stock, Shopping, plus a settings icon
-- [ ] Decide how data is fetched: custom hooks or TanStack Query (discuss first)
+- [x] Data fetching: TanStack Query (`QueryClientProvider` in `main.tsx`, cache cleared on sign-out)
 
 ## 2. Settings: meal slots
 
