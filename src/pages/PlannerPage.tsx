@@ -9,6 +9,7 @@ import { useMealSlotSettings } from '../lib/mealSlots'
 import { useBatchesInRange, useScheduledContainers, useUnconfirmedBatches } from '../lib/planning'
 import { useRecipes } from '../lib/recipes'
 import { Icon } from '../components/Icon'
+import { MarkerLine } from '../components/MarkerLine'
 import { BatchDialog } from '../planner/BatchDialog'
 import { ConfirmNote } from '../planner/ConfirmNote'
 import { ContainerDialog } from '../planner/ContainerDialog'
@@ -142,9 +143,11 @@ export function PlannerPage() {
           <Fragment key={weekMonday}>
             {index > 0 && <div aria-hidden="true" className="tape hidden lg:block" />}
             <section className={index === 0 ? '' : 'hidden lg:block'}>
-              <h2 className="flex items-baseline gap-2.5 border-b-[2.5px] border-ink pb-1 font-marker text-3xl leading-none">
+              <h2 className="relative flex items-baseline gap-2.5 pb-2 font-marker text-3xl leading-none">
                 {t.planner.week(isoWeek(weekMonday))}
                 <span className="font-sans text-sm font-bold tracking-[0.06em] text-print uppercase">{format.weekRange(weekMonday, addDays(weekMonday, 6))}</span>
+                {/* Underlined by hand in marker; each week a slightly different stroke. */}
+                <MarkerLine seed={index + 1} width={3} className="absolute inset-x-0 -bottom-1 h-2.5 w-full text-ink" />
               </h2>
               <WeekView
                 monday={weekMonday}
