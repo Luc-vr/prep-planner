@@ -30,6 +30,7 @@ dist-ssr
 
 # Local agent instructions
 CLAUDE.md
+.mcp.json
 
 # Impeccable (local design tooling)
 .claude/
