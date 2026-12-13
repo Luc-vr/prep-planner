@@ -7,9 +7,8 @@ import { findDuplicateIngredientName, toRecipeInput, type Recipe } from '../doma
 import { useIngredients } from '../lib/ingredients'
 import { MAX_PHOTO_BYTES } from '../lib/recipePhotos'
 import { useSaveRecipe } from '../lib/recipes'
+import { unitLabels } from '../ui/labels'
 import { RecipePhoto } from './RecipePhoto'
-
-const unitLabels: Record<IngredientUnit, string> = { g: 'g', ml: 'ml', piece: 'stuks' }
 
 // Form rows keep their input values as strings, exactly as typed. Each row
 // has its own stable key, so React keeps the right inputs together when a

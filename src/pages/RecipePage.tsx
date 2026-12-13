@@ -38,9 +38,16 @@ export function RecipePage() {
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">{recipe.name}</h1>
-        <Link to={`/recipes/${recipe.id}/edit`} className="underline">
-          Bewerken
-        </Link>
+        <div className="flex gap-4">
+          {recipe.archivedAt === null && (
+            <Link to={`/?plan=${recipe.id}`} className="underline">
+              Inplannen
+            </Link>
+          )}
+          <Link to={`/recipes/${recipe.id}/edit`} className="underline">
+            Bewerken
+          </Link>
+        </div>
       </div>
       <RecipePhoto path={recipe.photoPath} alt={recipe.name} className="max-h-80 rounded object-cover" />
       <p>Ingevoerd voor {recipe.servings} porties.</p>

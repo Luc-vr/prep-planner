@@ -26,3 +26,13 @@ export function completeMealSlotSettings(saved: readonly MealSlotSetting[]): Mea
     (slot) => saved.find((setting) => setting.slot === slot) ?? DEFAULT_MEAL_SLOT_SETTINGS[slot],
   )
 }
+
+/** The time of day per meal slot, e.g. { breakfast: '08:00', ... }. */
+export function slotTimesOf(settings: readonly MealSlotSetting[]): Record<MealSlot, string> {
+  const complete = completeMealSlotSettings(settings)
+  return {
+    breakfast: complete[0].timeOfDay,
+    lunch: complete[1].timeOfDay,
+    dinner: complete[2].timeOfDay,
+  }
+}

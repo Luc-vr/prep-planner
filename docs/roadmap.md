@@ -36,31 +36,31 @@ Each step delivers something that works in the app and is committed directly to 
 
 ## 4. Planner (week view)
 
-- [ ] Week view Mon–Sun with meal slots, browse by week, three weeks side by side on desktop
+- [x] Week view Mon–Sun with meal slots, browse by week, three weeks side by side on desktop
 - [x] Data model: `batches` and `containers`
-- [ ] Plan a batch: recipe, date and servings, schedule each serving or keep it free
-- [ ] Move, change and cancel a batch as long as it is not confirmed
-- [ ] Cooking days highlighted in the overview
+- [x] Plan a batch: recipe, date and servings, schedule each serving or keep it free
+- [x] Move, change and cancel a batch as long as it is not confirmed
+- [x] Cooking days highlighted in the overview
 
 ## 5. Shopping list
 
 - [ ] Manual items: linked to an ingredient or free text, and added up for the same ingredient
-- [ ] Add the ingredients of a batch (× servings)
+- [x] Add the ingredients of a batch (× servings)
 - [ ] Check and uncheck; checked-off items removed automatically after a day
-- [ ] Cancelling a batch removes that batch's unchecked items
+- [x] Cancelling a batch removes that batch's unchecked items
 
 ## 6. Confirm cooking day
 
-- [ ] Notice at the top of the week view for unconfirmed cooking days in the past
-- [ ] Dialog: enter the actual number of servings; with fewer servings, choose which containers are dropped (most recently scheduled preselected)
-- [ ] Containers whose time has already passed are marked as eaten right away
+- [x] Notice at the top of the week view for unconfirmed cooking days in the past
+- [x] Dialog: enter the actual number of servings; with fewer servings, choose which containers are dropped (most recently scheduled preselected)
+- [x] Containers whose time has already passed are marked as eaten right away
 
 ## 7. Prep stock and containers
 
 - [ ] Overview per recipe: total, scheduled and free, expandable with cooking date
 - [ ] Schedule a free container, from both the prep stock and the week view
-- [ ] Container dialog: move, put back as a free container, discard (also afterwards)
-- [ ] Automatically "eaten" after the time of the meal slot
+- [x] Container dialog: move, put back as a free container, discard (also afterwards)
+- [x] Automatically "eaten" after the time of the meal slot
 - [ ] Correct the stock manually
 
 ## 8. MVP wrap-up
@@ -68,6 +68,8 @@ Each step delivers something that works in the app and is committed directly to 
 - [ ] PWA (installable on phone)
 - [ ] GitHub Action that runs `pnpm check` on every push to `main`
 
-## Open decisions
+## Decisions
 
-- **Automatic "eaten" and removing checked-off items.** Do we do this when the app opens (client-side), or with a database function or cron job (`pg_cron`)?
+- **Automatic "eaten".** Derived in the app, not stored: a scheduled container in stock counts as eaten once the time of its meal slot has passed (`effectiveStatus` in `src/domain/containers.ts`). The browser knows the local time zone, and no cron job is needed. Statuses set by hand (eaten, discarded) are stored.
+- **Removing checked-off items.** The app deletes items checked off more than a day ago when it loads the shopping list.
+- **Confirming fewer servings.** Free containers are preselected first (dropping them changes no plan), then the most recently scheduled ones.

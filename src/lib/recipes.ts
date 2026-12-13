@@ -9,12 +9,13 @@ export const recipesKey = ['recipes']
 async function fetchRecipes(): Promise<RecipeSummary[]> {
   const { data, error } = await supabase
     .from('recipes')
-    .select('id, name, photo_path, archived_at')
+    .select('id, name, servings, photo_path, archived_at')
     .order('name')
   if (error) throw error
   return data.map((row) => ({
     id: row.id,
     name: row.name,
+    servings: row.servings,
     photoPath: row.photo_path,
     archivedAt: row.archived_at,
   }))

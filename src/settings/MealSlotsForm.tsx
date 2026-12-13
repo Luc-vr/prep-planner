@@ -1,12 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import type { MealSlot, MealSlotSetting } from '../domain/mealSlots'
 import { useSaveMealSlotSettings } from '../lib/mealSlots'
-
-const labels: Record<MealSlot, string> = {
-  breakfast: 'Ontbijt',
-  lunch: 'Lunch',
-  dinner: 'Diner',
-}
+import { mealSlotLabels as labels } from '../ui/labels'
 
 interface MealSlotsFormProps {
   initialSettings: MealSlotSetting[]
