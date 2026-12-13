@@ -37,7 +37,7 @@ Each step delivers something that works in the app and is committed directly to 
 ## 4. Planner (week view)
 
 - [ ] Week view Mon–Sun with meal slots, browse by week, three weeks side by side on desktop
-- [ ] Data model: `batches` and `containers`
+- [x] Data model: `batches` and `containers`
 - [ ] Plan a batch: recipe, date and servings, schedule each serving or keep it free
 - [ ] Move, change and cancel a batch as long as it is not confirmed
 - [ ] Cooking days highlighted in the overview

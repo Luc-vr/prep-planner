@@ -14,6 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
+      batches: {
+        Row: {
+          confirmed_at: string | null
+          cook_date: string
+          created_at: string
+          id: string
+          recipe_id: string
+          servings: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          cook_date: string
+          created_at?: string
+          id?: string
+          recipe_id: string
+          servings: number
+          user_id?: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          cook_date?: string
+          created_at?: string
+          id?: string
+          recipe_id?: string
+          servings?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "batches_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      containers: {
+        Row: {
+          batch_id: string
+          created_at: string
+          id: string
+          meal_slot: Database["public"]["Enums"]["meal_slot"] | null
+          scheduled_at: string | null
+          scheduled_date: string | null
+          status: Database["public"]["Enums"]["container_status"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          created_at?: string
+          id?: string
+          meal_slot?: Database["public"]["Enums"]["meal_slot"] | null
+          scheduled_at?: string | null
+          scheduled_date?: string | null
+          status?: Database["public"]["Enums"]["container_status"]
+          user_id?: string
+        }
+        Update: {
+          batch_id?: string
+          created_at?: string
+          id?: string
+          meal_slot?: Database["public"]["Enums"]["meal_slot"] | null
+          scheduled_at?: string | null
+          scheduled_date?: string | null
+          status?: Database["public"]["Enums"]["container_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "containers_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ingredients: {
         Row: {
           created_at: string
@@ -185,6 +266,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_batch: { Args: { p_batch_id: string }; Returns: undefined }
+      confirm_batch: {
+        Args: { p_batch_id: string; p_dropped: string[]; p_servings: number }
+        Returns: undefined
+      }
+      plan_batch: {
+        Args: {
+          p_cook_date: string
+          p_recipe_id: string
+          p_schedule: Json
+          p_servings: number
+        }
+        Returns: string
+      }
       save_recipe: {
         Args: {
           p_ingredients: Json
@@ -195,8 +290,13 @@ export type Database = {
         }
         Returns: string
       }
+      update_batch: {
+        Args: { p_batch_id: string; p_cook_date: string; p_servings: number }
+        Returns: undefined
+      }
     }
     Enums: {
+      container_status: "planned" | "in_stock" | "eaten" | "discarded"
       ingredient_unit: "g" | "ml" | "piece"
       meal_slot: "breakfast" | "lunch" | "dinner"
     }
@@ -326,6 +426,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      container_status: ["planned", "in_stock", "eaten", "discarded"],
       ingredient_unit: ["g", "ml", "piece"],
       meal_slot: ["breakfast", "lunch", "dinner"],
     },
