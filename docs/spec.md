@@ -84,7 +84,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 1. **Shelf life.** For each recipe you record how many days it keeps in the fridge and in the freezer. For each container you see whether it is in the fridge or the freezer and until when it keeps, counted from the cooking date. If you schedule a container after that date, you get a warning. Still open: what happens to the shelf life when you move a container from the freezer to the fridge.
 1. **Onboarding.** A welcome flow when you open the app for the first time, in which you set up your meal slots, for example.
 1. **Ingredient management.** A screen under Settings to rename, merge and delete ingredients when they are not used anywhere. Still open: merging ingredients with different units.
-1. **Login.** Accounts with sign-in. The MVP works without login, for a single user.
+1. **Accounts.** A sign-up screen, password reset and sharing a planning with others. The MVP has a single login without sign-up.
 
 # Decisions
 
@@ -109,7 +109,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 1. **Week view.** The days are stacked vertically. On desktop three weeks are shown side by side.
 1. **Uneaten containers.** You put them back in stock or discard them. You can also do this afterwards.
 1. **Meal slots.** Configurable, with three options: breakfast, lunch and dinner. Each slot has a time that you change in the settings.
-1. **Login.** The MVP works without login, for a single user. Accounts come in V2.
+1. **Login.** The app is on a public URL, so the MVP has a login to protect the data. There is no sign-up screen: the account is created in the Supabase dashboard. Every row belongs to a user and you only see your own data. Sign-up, password reset and sharing come in V2.
 1. **Bulk stock (V2).** Only stock items (such as chicken and rice) are tracked. If an item drops below its minimum stock, it is automatically added to the shopping list.
 
 # Scope
@@ -155,7 +155,12 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 ### 7. Settings
 
 - **Shows:** the meal slots breakfast, lunch and dinner.
-- **Actions:** turn meal slots on and off and set the time for each slot.
+- **Actions:** turn meal slots on and off, set the time for each slot, and sign out.
+
+### 12. Login
+
+- **Shows:** email address and password. Shown instead of the app as long as you are not signed in. After signing in, the app remembers you on that device.
+- **Actions:** sign in. A wrong email address or password gives an error message.
 
 ## Dialogs
 

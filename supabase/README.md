@@ -5,3 +5,27 @@ This directory holds the local configuration for your Supabase project, along wi
 Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.
+
+## Conventions
+
+Every table belongs to the signed-in user and has Row Level Security turned on. Use this pattern in every migration that creates a table:
+
+```sql
+create table public.example (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  -- ...
+  created_at timestamptz not null default now()
+);
+
+alter table public.example enable row level security;
+
+create policy "Users manage their own rows" on public.example
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+create index on public.example (user_id);
+```
+
+After a migration: `pnpm db:push` and then `pnpm db:types`.

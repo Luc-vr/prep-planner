@@ -10,7 +10,8 @@ Each step delivers something that works in the app and is committed directly to 
 - [x] Create the Supabase project *(manual, own account)*
 - [x] Supabase CLI: migrations in `supabase/migrations/` and `pnpm db:types` for the `Database` types
 - [x] Link the CLI to the Supabase project: `pnpm exec supabase login` and `pnpm exec supabase link` *(manual, own account)*
-- [ ] Secure access: one account (Supabase Auth) and RLS on all tables. The spec says "MVP without login", but with a public URL a login is needed to protect your data. See "Open decisions".
+- [x] Login screen with a single account (Supabase Auth, email and password)
+- [ ] Turn off sign-ups and create your account in the Supabase dashboard *(manual, own account)*
 
 ## 1. App skeleton
 
@@ -67,5 +68,4 @@ Each step delivers something that works in the app and is committed directly to 
 
 ## Open decisions
 
-- **Login.** The spec plans accounts for V2, but with Supabase and a public Vercel URL at least one account with RLS is needed. Otherwise the database is open to anyone who finds the URL. Proposal: in step 0, a single email/password account without a sign-up screen.
 - **Automatic "eaten" and removing checked-off items.** Do we do this when the app opens (client-side), or with a database function or cron job (`pg_cron`)?
