@@ -30,3 +30,8 @@ dist-ssr
 
 # Local agent instructions
 CLAUDE.md
+
+# Impeccable (local design tooling)
+.claude/
+.impeccable/
+PRODUCT.md
