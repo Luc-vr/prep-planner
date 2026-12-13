@@ -54,6 +54,8 @@ export const en: Messages = {
   account: {
     title: 'Account',
     guest: 'You are using a guest account.',
+    guestNoticeLabel: 'Guest account',
+    guestNotice: 'You are using a guest account. Your data only lives on this device: if you clear the browser data or switch devices, it is gone.',
     signedInAs: (email: string) => `Signed in as ${email}`,
     signOut: 'Sign out',
     signInLosesGuestData: 'You are using a guest account. If you sign in to another account, you lose the data of this guest account: it is not moved over. Want to keep it? Create an account first.',

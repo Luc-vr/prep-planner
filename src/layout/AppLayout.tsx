@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { GuestNotice } from '../auth/GuestNotice'
 import { TapeLogo } from '../brand/TapeLogo'
 import { Icon } from '../components/Icon'
 import { useI18n } from '../i18n/I18nContext'
@@ -37,6 +38,7 @@ export function AppLayout() {
       </header>
       <div className="tape h-3" />
       <main className="mx-auto max-w-[1400px] px-4 py-5 md:px-7">
+        <GuestNotice />
         {/* The matching child route renders here. */}
         <Outlet />
       </main>
