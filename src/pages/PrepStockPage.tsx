@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { containerAge, groupByCookDate, summarizePrepStock, type Container, type PrepStockGroup } from '../domain/containers'
 import { toISODate } from '../domain/dates'
 import { slotTimesOf } from '../domain/mealSlots'
@@ -44,7 +45,12 @@ export function PrepStockPage() {
       <h1 className="page-title">{t.stock.title}</h1>
 
       {groups.length === 0 ? (
-        <p className="text-print">{t.stock.empty}</p>
+        <div className="space-y-2">
+          <p className="text-print">{t.stock.empty}</p>
+          <Link to="/" className="link-action">
+            {t.notFound.toPlanner}
+          </Link>
+        </div>
       ) : (
         <ul className="border-t-[2.5px] border-ink">
           {groups.map((group) => {

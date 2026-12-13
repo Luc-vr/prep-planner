@@ -152,7 +152,13 @@ export const nl = {
       `Koken: ${recipe}, ${count(servings, 'portie', 'porties')}${awaiting ? ', niet bevestigd' : ''}`,
     notConfirmedMark: 'niet bevestigd',
   },
+  startNote: {
+    label: 'Aan de slag',
+    text: 'Begin met een recept. Daarna plan je hier wanneer je het kookt en wanneer je het eet.',
+    action: 'Recept toevoegen',
+  },
   planBatch: {
+    noRecipes: 'Je hebt nog geen recepten. Voeg eerst een recept toe, dan kun je het hier inplannen.',
     recipe: 'Recept',
     chooseRecipe: 'Kies een recept',
     scheduleServings: 'Porties inplannen',

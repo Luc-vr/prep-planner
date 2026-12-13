@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import { Link } from 'react-router'
 import { DateField } from '../components/DateField'
 import { Modal } from '../components/Modal'
 import { Select } from '../components/Select'
@@ -32,7 +33,7 @@ function resize(assignments: Assignment[], length: number, mealSlot: MealSlot): 
 /** Plan a batch: recipe, cooking date, servings, and where each serving goes. */
 export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: PlanBatchDialogProps) {
   const { t } = useI18n()
-  const { data: recipes = [] } = useRecipes()
+  const { data: recipes = [], isSuccess: recipesLoaded } = useRecipes()
   const active = recipes.filter((recipe) => recipe.archivedAt === null)
   const plan = usePlanBatch()
   const defaultSlot = slots.at(-1) ?? 'dinner'
@@ -76,6 +77,20 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
         addToShoppingList,
       },
       { onSuccess: onClose },
+    )
+  }
+
+  // Without recipes there is nothing to plan: point to the first step instead.
+  if (recipesLoaded && active.length === 0) {
+    return (
+      <Modal title={t.planner.planBatch} onClose={onClose}>
+        <div className="space-y-4">
+          <p className="font-medium">{t.planBatch.noRecipes}</p>
+          <Link to="/recipes/new" className="btn btn-primary">
+            {t.startNote.action}
+          </Link>
+        </div>
+      </Modal>
     )
   }
 

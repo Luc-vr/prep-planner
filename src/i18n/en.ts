@@ -151,7 +151,13 @@ export const en: Messages = {
       `Cook: ${recipe}, ${count(servings, 'serving', 'servings')}${awaiting ? ', not confirmed' : ''}`,
     notConfirmedMark: 'not confirmed',
   },
+  startNote: {
+    label: 'Getting started',
+    text: 'Start with a recipe. Then plan here when you cook it and when you eat it.',
+    action: 'Add a recipe',
+  },
   planBatch: {
+    noRecipes: 'You have no recipes yet. Add a recipe first, then you can plan it here.',
     recipe: 'Recipe',
     chooseRecipe: 'Choose a recipe',
     scheduleServings: 'Schedule servings',

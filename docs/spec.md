@@ -112,7 +112,7 @@ The app's UI is in Dutch by default and can be switched to English in the settin
 1. **Confirming fewer servings.** You choose which containers are dropped. Free containers are preselected first, then the most recently scheduled ones.
 1. **Meal time passed before confirmation.** The container stays in place until you confirm the cooking day, and is then immediately marked as eaten.
 1. **Ingredient management (V2).** A separate screen to rename, merge and delete ingredients. In the MVP you fix a mistake in the recipe.
-1. **First launch.** The MVP has no separate empty state or welcome flow. Onboarding comes in V2.
+1. **First launch.** There is no welcome flow yet; that comes with onboarding in V2. Empty screens do point to the next step: without recipes the week view shows a note to add your first recipe, planning a batch without recipes links to a new recipe, and an empty prep stock links to the planner.
 1. **Week view.** The days are stacked vertically. On desktop three weeks are shown side by side.
 1. **Uneaten containers.** You put them back in stock or discard them. You can also do this afterwards.
 1. **Meal slots.** Configurable, with three options: breakfast, lunch and dinner. Each slot has a time that you change in the settings.
@@ -135,7 +135,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 
 ### 1. Week view (home screen)
 
-- **Shows:** the days from Monday through Sunday stacked vertically, with the scheduled containers for each day, grouped by meal slot. Meal slots without containers are not shown. On desktop three weeks are shown side by side. Cooking days are highlighted. If a cooking day is awaiting confirmation, a notice appears at the top.
+- **Shows:** the days from Monday through Sunday stacked vertically, with the scheduled containers for each day, grouped by meal slot. Meal slots without containers are not shown. On desktop three weeks are shown side by side. Cooking days are highlighted. If a cooking day is awaiting confirmation, a notice appears at the top. Without any (active) recipes, a note at the top invites you to add your first recipe.
 - **Actions:** browse to the previous or next week, plan a batch, add a meal to a day (one button per day: you choose the meal slot in the dialog, dinner by default), open a container and open a cooking day.
 
 ### 2. Recipe list

@@ -7,12 +7,14 @@ import { slotTimesOf } from '../domain/mealSlots'
 import { useI18n } from '../i18n/I18nContext'
 import { useMealSlotSettings } from '../lib/mealSlots'
 import { useBatchesInRange, useScheduledContainers, useUnconfirmedBatches } from '../lib/planning'
+import { useRecipes } from '../lib/recipes'
 import { Icon } from '../components/Icon'
 import { BatchDialog } from '../planner/BatchDialog'
 import { ConfirmNote } from '../planner/ConfirmNote'
 import { ContainerDialog } from '../planner/ContainerDialog'
 import { FillSlotDialog } from '../planner/FillSlotDialog'
 import { PlanBatchDialog } from '../planner/PlanBatchDialog'
+import { StartNote } from '../planner/StartNote'
 import { WeekView } from '../planner/WeekView'
 import { useNow } from '../ui/useNow'
 
@@ -46,6 +48,8 @@ export function PlannerPage() {
   const containers = useScheduledContainers(monday, lastDay)
   const batches = useBatchesInRange(monday, lastDay)
   const unconfirmed = useUnconfirmedBatches()
+  // Only for the start note; the planner does not wait for it.
+  const recipes = useRecipes()
 
   function goToWeek(newMonday: string) {
     setSearchParams(newMonday === startOfWeek(today) ? {} : { week: newMonday })
@@ -79,6 +83,7 @@ export function PlannerPage() {
   const slotNames = enabledSlots.map((setting) => setting.slot)
   const slotTimes = slotTimesOf(settings.data)
   const awaiting = batchesAwaitingConfirmation(unconfirmed.data, today)
+  const noRecipes = recipes.isSuccess && recipes.data.every((recipe) => recipe.archivedAt !== null)
 
   return (
     <div className="space-y-5 lg:space-y-3">
@@ -122,6 +127,7 @@ export function PlannerPage() {
           <span className="hidden sm:inline">{t.planner.planBatch}</span>
         </button>
       </div>
+      {noRecipes && <StartNote />}
       {awaiting.length > 0 && (
         <ConfirmNote
           batches={awaiting}
