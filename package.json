@@ -10,7 +10,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "tsc -b && oxlint && vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:new": "supabase migration new",
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -24,6 +27,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "supabase": "^3.6.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
