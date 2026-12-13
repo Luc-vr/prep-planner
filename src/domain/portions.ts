@@ -1,5 +1,4 @@
-/** Matches the ingredient_unit enum in the database. */
-export type IngredientUnit = 'g' | 'ml' | 'piece'
+import type { IngredientUnit } from './ingredients'
 
 function assertValidServings(servings: number) {
   if (!Number.isFinite(servings) || servings <= 0) {

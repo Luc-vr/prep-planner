@@ -1,0 +1,219 @@
+import { useState, type SubmitEvent } from 'react'
+import { useNavigate } from 'react-router'
+import { findIngredientByName, type IngredientUnit } from '../domain/ingredients'
+import { findDuplicateIngredientName, toRecipeInput } from '../domain/recipes'
+import { useIngredients } from '../lib/ingredients'
+import { useSaveRecipe } from '../lib/recipes'
+
+const unitLabels: Record<IngredientUnit, string> = { g: 'g', ml: 'ml', piece: 'stuks' }
+
+// Form rows keep their input values as strings, exactly as typed. Each row
+// has its own stable key, so React keeps the right inputs together when a
+// row in the middle is removed.
+interface IngredientRow {
+  key: string
+  name: string
+  unit: IngredientUnit
+  amount: string
+}
+
+interface StepRow {
+  key: string
+  text: string
+}
+
+function newIngredientRow(): IngredientRow {
+  return { key: crypto.randomUUID(), name: '', unit: 'g', amount: '' }
+}
+
+function newStepRow(): StepRow {
+  return { key: crypto.randomUUID(), text: '' }
+}
+
+/** Create a recipe: name, servings, ingredients with amounts, and steps. */
+export function RecipeForm() {
+  const navigate = useNavigate()
+  const { data: knownIngredients = [] } = useIngredients()
+  const save = useSaveRecipe()
+
+  const [name, setName] = useState('')
+  const [servings, setServings] = useState('4')
+  // A function as initial value runs only on the first render.
+  const [ingredients, setIngredients] = useState(() => [newIngredientRow()])
+  const [steps, setSteps] = useState(() => [newStepRow()])
+  const [formError, setFormError] = useState<string | null>(null)
+
+  function updateIngredient(key: string, changes: Partial<IngredientRow>) {
+    setIngredients((rows) => rows.map((row) => (row.key === key ? { ...row, ...changes } : row)))
+  }
+
+  function updateStep(key: string, text: string) {
+    setSteps((rows) => rows.map((row) => (row.key === key ? { ...row, text } : row)))
+  }
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const duplicate = findDuplicateIngredientName(ingredients)
+    if (duplicate) {
+      setFormError(`${duplicate} staat twee keer in het recept.`)
+      return
+    }
+    setFormError(null)
+
+    const input = toRecipeInput(
+      {
+        name,
+        servings: Number(servings),
+        ingredients: ingredients.map((row) => ({
+          name: row.name,
+          unit: row.unit,
+          amount: Number(row.amount),
+        })),
+        steps: steps.map((row) => row.text),
+      },
+      knownIngredients,
+    )
+    // This onSuccess runs only for this call, after the one in useSaveRecipe.
+    save.mutate(input, { onSuccess: () => navigate('/recipes') })
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="flex flex-wrap gap-4">
+        <label className="flex flex-1 flex-col">
+          Naam
+          <input
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="rounded border px-2 py-1"
+          />
+        </label>
+        <label className="flex w-28 flex-col">
+          Porties
+          <input
+            type="number"
+            required
+            min={1}
+            step={1}
+            value={servings}
+            onChange={(e) => setServings(e.target.value)}
+            className="rounded border px-2 py-1"
+          />
+        </label>
+      </div>
+
+      <fieldset className="space-y-2">
+        <legend className="font-semibold">Ingrediënten voor {servings || '…'} porties</legend>
+        {ingredients.map((row) => {
+          // Derived, not stored: an existing ingredient has a fixed unit.
+          const existing = findIngredientByName(knownIngredients, row.name)
+          return (
+            <div key={row.key} className="flex flex-wrap items-center gap-2">
+              <input
+                required
+                aria-label="Ingrediënt"
+                placeholder="Ingrediënt"
+                value={row.name}
+                onChange={(e) => updateIngredient(row.key, { name: e.target.value })}
+                className="min-w-0 flex-1 rounded border px-2 py-1"
+              />
+              <input
+                type="number"
+                required
+                // The database requires an amount above 0.
+                min={0.001}
+                step="any"
+                aria-label="Hoeveelheid"
+                placeholder="Hoeveelheid"
+                value={row.amount}
+                onChange={(e) => updateIngredient(row.key, { amount: e.target.value })}
+                className="w-28 rounded border px-2 py-1"
+              />
+              <select
+                aria-label="Eenheid"
+                value={existing ? existing.unit : row.unit}
+                disabled={existing !== undefined}
+                onChange={(e) => updateIngredient(row.key, { unit: e.target.value as IngredientUnit })}
+                className="rounded border px-2 py-1 disabled:opacity-50"
+              >
+                {Object.entries(unitLabels).map(([unit, label]) => (
+                  <option key={unit} value={unit}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => setIngredients((rows) => rows.filter((r) => r.key !== row.key))}
+                // A recipe needs at least one ingredient.
+                disabled={ingredients.length === 1}
+                className="px-2 disabled:opacity-30"
+              >
+                Verwijder
+              </button>
+            </div>
+          )
+        })}
+        <button
+          type="button"
+          onClick={() => setIngredients((rows) => [...rows, newIngredientRow()])}
+          className="underline"
+        >
+          Ingrediënt toevoegen
+        </button>
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="font-semibold">Stappen</legend>
+        {steps.map((row, index) => (
+          <div key={row.key} className="flex items-start gap-2">
+            <span className="w-6 pt-1 text-right">{index + 1}.</span>
+            <textarea
+              aria-label={`Stap ${index + 1}`}
+              value={row.text}
+              onChange={(e) => updateStep(row.key, e.target.value)}
+              rows={2}
+              className="min-w-0 flex-1 rounded border px-2 py-1"
+            />
+            <button
+              type="button"
+              onClick={() => setSteps((rows) => rows.filter((r) => r.key !== row.key))}
+              className="px-2"
+            >
+              Verwijder
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => setSteps((rows) => [...rows, newStepRow()])}
+          className="underline"
+        >
+          Stap toevoegen
+        </button>
+      </fieldset>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          disabled={save.isPending}
+          className="rounded border px-3 py-1 disabled:opacity-50"
+        >
+          {save.isPending ? 'Opslaan…' : 'Opslaan'}
+        </button>
+        {formError && (
+          <p role="alert" className="text-red-600">
+            {formError}
+          </p>
+        )}
+        {save.isError && (
+          <p role="alert" className="text-red-600">
+            Opslaan is niet gelukt.
+          </p>
+        )}
+      </div>
+    </form>
+  )
+}

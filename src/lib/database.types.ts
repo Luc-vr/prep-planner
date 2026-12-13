@@ -185,7 +185,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      save_recipe: {
+        Args: {
+          p_ingredients: Json
+          p_name: string
+          p_recipe_id?: string
+          p_servings: number
+          p_steps: string[]
+        }
+        Returns: string
+      }
     }
     Enums: {
       ingredient_unit: "g" | "ml" | "piece"

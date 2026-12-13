@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { AuthGate } from './auth/AuthGate'
 import { AppLayout } from './layout/AppLayout'
+import { NewRecipePage } from './pages/NewRecipePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlannerPage } from './pages/PlannerPage'
 import { PrepStockPage } from './pages/PrepStockPage'
@@ -16,6 +17,7 @@ function App() {
         <Route element={<AppLayout />}>
           <Route index element={<PlannerPage />} />
           <Route path="recipes" element={<RecipesPage />} />
+          <Route path="recipes/new" element={<NewRecipePage />} />
           <Route path="stock" element={<PrepStockPage />} />
           <Route path="shopping" element={<ShoppingPage />} />
           <Route path="settings" element={<SettingsPage />} />
