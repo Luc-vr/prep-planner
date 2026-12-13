@@ -103,6 +103,7 @@ export const nl = {
     isArchived: 'Dit recept is gearchiveerd.',
     ingredients: 'Ingrediënten',
     steps: 'Bereiding',
+    keepScreenOn: 'Scherm aan houden tijdens het koken',
     fewerServings: 'Minder porties',
     moreServings: 'Meer porties',
     archive: 'Archiveren',

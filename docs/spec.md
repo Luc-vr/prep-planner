@@ -146,7 +146,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 ### 3. Recipe
 
 - **Shows:** photo, name, ingredients with the amount per serving, and the steps in order.
-- **Actions:** edit, plan a batch with this recipe, and archive. Deleting is only possible if there are no batches or containers of it.
+- **Actions:** edit, plan a batch with this recipe, and archive. Deleting is only possible if there are no batches or containers of it. A switch keeps the screen on while cooking (off by default, only shown where the browser supports it); this is the first part of the V2 cooking mode.
 
 ### 4. Create and edit recipe
 

@@ -102,6 +102,7 @@ export const en: Messages = {
     isArchived: 'This recipe is archived.',
     ingredients: 'Ingredients',
     steps: 'Method',
+    keepScreenOn: 'Keep the screen on while cooking',
     fewerServings: 'Fewer servings',
     moreServings: 'More servings',
     archive: 'Archive',

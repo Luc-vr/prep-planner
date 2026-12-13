@@ -3,6 +3,7 @@ import { Icon } from '../components/Icon'
 import { parseServings } from '../domain/portions'
 import { useI18n } from '../i18n/I18nContext'
 import { useRecipe } from '../lib/recipes'
+import { KeepScreenOnToggle } from '../recipes/KeepScreenOnToggle'
 import { RecipeActions } from '../recipes/RecipeActions'
 import { RecipeIngredients } from '../recipes/RecipeIngredients'
 import { RecipePhoto } from '../recipes/RecipePhoto'
@@ -64,6 +65,7 @@ export function RecipePage() {
         className="max-h-80 w-full rounded-[2px] object-cover md:w-auto"
       />
       {recipe.archivedAt && <p className="font-bold text-print">{t.recipe.isArchived}</p>}
+      <KeepScreenOnToggle />
 
       {/* key: a different recipe or ?servings= gets a fresh component, so the servings start over. */}
       <RecipeIngredients key={`${recipe.id}:${initialServings}`} recipe={recipe} initialServings={initialServings} />
