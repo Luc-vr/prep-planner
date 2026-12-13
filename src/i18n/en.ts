@@ -54,6 +54,8 @@ export const en: Messages = {
   account: {
     title: 'Account',
     guest: 'You are using a guest account.',
+    signedInAs: (email: string) => `Signed in as ${email}`,
+    signOut: 'Sign out',
     create: 'Create account',
     creating: 'Creating account…',
     createTitle: 'Create account',
@@ -222,7 +224,6 @@ export const en: Messages = {
   },
   settings: {
     title: 'Settings',
-    signOut: 'Sign out',
     mealSlots: 'Meal slots',
     mealSlotsLoadFailed: 'The meal slots could not be loaded.',
     timeOf: (slot) => `Time of ${slot.toLowerCase()}`,

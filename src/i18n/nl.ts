@@ -55,6 +55,8 @@ export const nl = {
   account: {
     title: 'Account',
     guest: 'Je gebruikt een gastaccount.',
+    signedInAs: (email: string) => `Ingelogd als ${email}`,
+    signOut: 'Uitloggen',
     create: 'Account aanmaken',
     creating: 'Bezig met aanmaken…',
     createTitle: 'Account aanmaken',
@@ -226,7 +228,6 @@ export const nl = {
   },
   settings: {
     title: 'Instellingen',
-    signOut: 'Uitloggen',
     mealSlots: 'Maaltijdmomenten',
     mealSlotsLoadFailed: 'De maaltijdmomenten konden niet worden geladen.',
     timeOf: (slot: string) => `Tijd ${slot.toLowerCase()}`,
