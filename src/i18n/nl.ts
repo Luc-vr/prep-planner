@@ -102,6 +102,7 @@ export const nl = {
     noNewPhoto: 'Geen nieuwe foto gekozen',
     removePhoto: 'Foto verwijderen',
     photoTooLarge: 'De foto is groter dan 5 MB.',
+    photoNeedsAccount: 'Met een gastaccount kun je geen foto’s toevoegen. Maak in Instellingen een account aan.',
     ingredientsFor: (servings: string) => `Ingrediënten voor ${servings || '…'} porties`,
     ingredient: 'Ingrediënt',
     unit: 'Eenheid',

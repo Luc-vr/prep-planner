@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { useIsGuest } from '../auth/SessionContext'
 import { findIngredientByName, type IngredientUnit } from '../domain/ingredients'
 import { moveItem } from '../domain/moveItem'
 import { toEditableAmount } from '../domain/portions'
@@ -56,6 +57,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
   const navigate = useNavigate()
   const { data: knownIngredients = [] } = useIngredients()
   const save = useSaveRecipe()
+  const isGuest = useIsGuest()
 
   // The props only set the initial state; the form is mounted once per recipe.
   const [name, setName] = useState(recipe?.name ?? '')
@@ -149,34 +151,41 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
 
       <fieldset className="space-y-2">
         <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">{t.recipeForm.photo}</legend>
-        {recipe?.photoPath && !photo && !removePhoto && (
-          <RecipePhoto path={recipe.photoPath} alt="" className="size-32 rounded-[2px] object-cover" />
-        )}
-        {/* The file input itself is hidden; its label is the button, so the text follows the chosen language. */}
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="btn has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tape">
-            {t.recipeForm.choosePhoto}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="sr-only"
-              onChange={(e) => {
-                setPhoto(e.target.files?.[0] ?? null)
-                setRemovePhoto(false)
-              }}
-            />
-          </label>
-          <span className="text-sm font-medium text-print">{photo ? photo.name : recipe?.photoPath ? t.recipeForm.noNewPhoto : t.recipeForm.noPhoto}</span>
-        </div>
-        {recipe?.photoPath && !photo && (
-          <label className="flex min-h-10 items-center gap-2 font-medium">
-            <input
-              type="checkbox"
-              checked={removePhoto}
-              onChange={(e) => setRemovePhoto(e.target.checked)}
-            />
-            {t.recipeForm.removePhoto}
-          </label>
+        {/* Guests cannot upload photos (blocked in the storage policies too), so they get a hint instead. */}
+        {isGuest ? (
+          <p className="text-sm font-medium text-print">{t.recipeForm.photoNeedsAccount}</p>
+        ) : (
+          <>
+            {recipe?.photoPath && !photo && !removePhoto && (
+              <RecipePhoto path={recipe.photoPath} alt="" className="size-32 rounded-[2px] object-cover" />
+            )}
+            {/* The file input itself is hidden; its label is the button, so the text follows the chosen language. */}
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="btn has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tape">
+                {t.recipeForm.choosePhoto}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={(e) => {
+                    setPhoto(e.target.files?.[0] ?? null)
+                    setRemovePhoto(false)
+                  }}
+                />
+              </label>
+              <span className="text-sm font-medium text-print">{photo ? photo.name : recipe?.photoPath ? t.recipeForm.noNewPhoto : t.recipeForm.noPhoto}</span>
+            </div>
+            {recipe?.photoPath && !photo && (
+              <label className="flex min-h-10 items-center gap-2 font-medium">
+                <input
+                  type="checkbox"
+                  checked={removePhoto}
+                  onChange={(e) => setRemovePhoto(e.target.checked)}
+                />
+                {t.recipeForm.removePhoto}
+              </label>
+            )}
+          </>
         )}
       </fieldset>
 

@@ -101,6 +101,7 @@ export const en: Messages = {
     noNewPhoto: 'No new photo chosen',
     removePhoto: 'Remove photo',
     photoTooLarge: 'The photo is larger than 5 MB.',
+    photoNeedsAccount: 'You cannot add photos with a guest account. Create an account in Settings.',
     ingredientsFor: (servings) => `Ingredients for ${servings || '…'} servings`,
     ingredient: 'Ingredient',
     unit: 'Unit',
