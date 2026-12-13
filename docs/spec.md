@@ -90,7 +90,7 @@ The app's UI is in Dutch by default and can be switched to English in the settin
 1. **Creating an account.** You turn your guest account into a normal account by adding an email address and password. All your data stays, and you can then sign in on other devices. The app sends no emails, so the email address is not confirmed.
 1. **Signing in and out.** You can sign in to an existing account from Settings. If you are using a guest account at that moment, you are warned that its data on this device will be lost. A guest account cannot sign out, because that would also lose its data. A normal account can sign out, after which you are back on a new, empty guest account.
 1. **Forgotten password.** There is no password reset in the app. The owner sets a new password in the Supabase dashboard.
-1. **Cleaning up guest accounts.** Guest accounts that have not been used for a long time are deleted, including their data. Still open: after how long.
+1. **Cleaning up guest accounts.** Guest accounts that have not been used for 90 days are deleted, including their data. Using means opening the app: signing in or refreshing the session.
 1. **Sharing.** Sharing a planning with others.
 
 # Decisions

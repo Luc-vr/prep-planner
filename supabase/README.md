@@ -32,6 +32,8 @@ create index on public.example (user_id);
 grant select, insert, update, delete on table public.example to authenticated;
 ```
 
+A function that only the database itself runs, such as a `pg_cron` job, goes in the `private` schema, which the API does not expose. See `delete_unused_guest_accounts`.
+
 A function the app calls with `supabase.rpc()` uses `security invoker` (so RLS applies) and gets `revoke execute ... from public, anon` plus `grant execute ... to authenticated`. See `save_recipe` for an example.
 
 After a migration: `pnpm db:push` and then `pnpm db:types`.
