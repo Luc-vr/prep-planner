@@ -53,8 +53,10 @@ export function PlannerPage() {
     // Drop ?plan= so closing does not reopen it on reload.
     if (planRecipeId) {
       setSearchParams((params) => {
-        params.delete('plan')
-        return params
+        // A new object instead of changing the current one, just like state.
+        const next = new URLSearchParams(params)
+        next.delete('plan')
+        return next
       })
     }
   }
