@@ -106,6 +106,14 @@ export function RecipeForm() {
 
       <fieldset className="space-y-2">
         <legend className="font-semibold">Ingrediënten voor {servings || '…'} porties</legend>
+        {/* Suggestions for every ingredient input, via its list attribute. */}
+        <datalist id="ingredient-suggestions">
+          {knownIngredients.map((ingredient) => (
+            <option key={ingredient.id} value={ingredient.name}>
+              {unitLabels[ingredient.unit]}
+            </option>
+          ))}
+        </datalist>
         {ingredients.map((row) => {
           // Derived, not stored: an existing ingredient has a fixed unit.
           const existing = findIngredientByName(knownIngredients, row.name)
@@ -113,6 +121,8 @@ export function RecipeForm() {
             <div key={row.key} className="flex flex-wrap items-center gap-2">
               <input
                 required
+                list="ingredient-suggestions"
+                autoComplete="off"
                 aria-label="Ingrediënt"
                 placeholder="Ingrediënt"
                 value={row.name}
