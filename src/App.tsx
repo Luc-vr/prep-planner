@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { AuthGate } from './auth/AuthGate'
 import { AppLayout } from './layout/AppLayout'
+import { EditRecipePage } from './pages/EditRecipePage'
 import { NewRecipePage } from './pages/NewRecipePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlannerPage } from './pages/PlannerPage'
@@ -21,6 +22,7 @@ function App() {
           <Route path="recipes/new" element={<NewRecipePage />} />
           {/* :id is a URL parameter; RecipePage reads it with useParams. */}
           <Route path="recipes/:id" element={<RecipePage />} />
+          <Route path="recipes/:id/edit" element={<EditRecipePage />} />
           <Route path="stock" element={<PrepStockPage />} />
           <Route path="shopping" element={<ShoppingPage />} />
           <Route path="settings" element={<SettingsPage />} />

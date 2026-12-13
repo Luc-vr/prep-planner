@@ -30,7 +30,7 @@ Each step delivers something that works in the app and is committed directly to 
 - [x] Create recipe: form, ingredient suggestions, new ingredient on the spot, reorder steps
 - [x] Recipe list (search, archived shown separately)
 - [x] Recipe detail
-- [ ] Edit recipe: the same form, prefilled with the amounts for the entered servings
+- [x] Edit recipe: the same form, prefilled with the amounts for the entered servings
 - [ ] Photo upload to Supabase Storage
 - [ ] Archive, and delete only when there are no batches or containers
 

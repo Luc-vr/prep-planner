@@ -21,6 +21,15 @@ export function forServings(amountPerServing: number, servings: number): number 
   return amountPerServing * servings
 }
 
+/**
+ * The amount to show in an input when editing a recipe: scaled back to the
+ * entered servings and rounded to 3 decimals, which hides float noise such as
+ * 499.99999999999994 without losing real precision.
+ */
+export function toEditableAmount(amountPerServing: number, servings: number): number {
+  return Math.round(forServings(amountPerServing, servings) * 1000) / 1000
+}
+
 const quarterGlyphs = ['', '¼', '½', '¾']
 
 const decimalFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })

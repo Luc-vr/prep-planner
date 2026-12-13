@@ -2,7 +2,8 @@ import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { findIngredientByName, type IngredientUnit } from '../domain/ingredients'
 import { moveItem } from '../domain/moveItem'
-import { findDuplicateIngredientName, toRecipeInput } from '../domain/recipes'
+import { toEditableAmount } from '../domain/portions'
+import { findDuplicateIngredientName, toRecipeInput, type Recipe } from '../domain/recipes'
 import { useIngredients } from '../lib/ingredients'
 import { useSaveRecipe } from '../lib/recipes'
 
@@ -27,21 +28,41 @@ function newIngredientRow(): IngredientRow {
   return { key: crypto.randomUUID(), name: '', unit: 'g', amount: '' }
 }
 
-function newStepRow(): StepRow {
-  return { key: crypto.randomUUID(), text: '' }
+function newStepRow(text = ''): StepRow {
+  return { key: crypto.randomUUID(), text }
 }
 
-/** Create a recipe: name, servings, ingredients with amounts, and steps. */
-export function RecipeForm() {
+/** Form rows for an existing recipe, with the amounts for its entered servings. */
+function ingredientRowsFor(recipe: Recipe): IngredientRow[] {
+  return recipe.ingredients.map(({ ingredient, amountPerServing }) => ({
+    key: crypto.randomUUID(),
+    name: ingredient.name,
+    unit: ingredient.unit,
+    amount: String(toEditableAmount(amountPerServing, recipe.servings)),
+  }))
+}
+
+interface RecipeFormProps {
+  /** The recipe to edit. Leave out to create a new recipe. */
+  recipe?: Recipe
+}
+
+/** Create or edit a recipe: name, servings, ingredients with amounts, and steps. */
+export function RecipeForm({ recipe }: RecipeFormProps) {
   const navigate = useNavigate()
   const { data: knownIngredients = [] } = useIngredients()
   const save = useSaveRecipe()
 
-  const [name, setName] = useState('')
-  const [servings, setServings] = useState('4')
+  // The props only set the initial state; the form is mounted once per recipe.
+  const [name, setName] = useState(recipe?.name ?? '')
+  const [servings, setServings] = useState(String(recipe?.servings ?? 4))
   // A function as initial value runs only on the first render.
-  const [ingredients, setIngredients] = useState(() => [newIngredientRow()])
-  const [steps, setSteps] = useState(() => [newStepRow()])
+  const [ingredients, setIngredients] = useState(() =>
+    recipe ? ingredientRowsFor(recipe) : [newIngredientRow()],
+  )
+  const [steps, setSteps] = useState(() =>
+    recipe && recipe.steps.length > 0 ? recipe.steps.map((text) => newStepRow(text)) : [newStepRow()],
+  )
   const [formError, setFormError] = useState<string | null>(null)
 
   function updateIngredient(key: string, changes: Partial<IngredientRow>) {
@@ -76,7 +97,7 @@ export function RecipeForm() {
       knownIngredients,
     )
     // This onSuccess runs only for this call, after the one in useSaveRecipe.
-    save.mutate(input, { onSuccess: (id) => navigate(`/recipes/${id}`) })
+    save.mutate({ ...input, id: recipe?.id }, { onSuccess: (id) => navigate(`/recipes/${id}`) })
   }
 
   return (

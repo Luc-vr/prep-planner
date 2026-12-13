@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, formatQuantity, forServings, toPerServing } from './portions'
+import {
+  formatAmount,
+  formatQuantity,
+  forServings,
+  toEditableAmount,
+  toPerServing,
+} from './portions'
 
 describe('toPerServing', () => {
   it('divides the amount by the number of servings', () => {
@@ -68,5 +74,16 @@ describe('formatQuantity', () => {
 
   it('shows pieces without a unit', () => {
     expect(formatQuantity(0.25, 'piece')).toBe('¼')
+  })
+})
+
+describe('toEditableAmount', () => {
+  it('scales back to the entered servings without float noise', () => {
+    expect(toEditableAmount(toPerServing(500, 3), 3)).toBe(500)
+    expect(toEditableAmount(toPerServing(1, 3), 3)).toBe(1)
+  })
+
+  it('keeps real decimals', () => {
+    expect(toEditableAmount(0.125, 2)).toBe(0.25)
   })
 })

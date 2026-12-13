@@ -34,7 +34,13 @@ export function RecipePage() {
       <Link to="/recipes" className="underline">
         ← Recepten
       </Link>
-      <h1 className="text-2xl font-bold">{recipe.name}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold">{recipe.name}</h1>
+        <Link to={`/recipes/${recipe.id}/edit`} className="underline">
+          Bewerken
+        </Link>
+      </div>
+      <p>Ingevoerd voor {recipe.servings} porties.</p>
       {recipe.archivedAt && <p>Dit recept is gearchiveerd.</p>}
 
       <section className="space-y-1">
