@@ -5,6 +5,7 @@ import { NewRecipePage } from './pages/NewRecipePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlannerPage } from './pages/PlannerPage'
 import { PrepStockPage } from './pages/PrepStockPage'
+import { RecipePage } from './pages/RecipePage'
 import { RecipesPage } from './pages/RecipesPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { ShoppingPage } from './pages/ShoppingPage'
@@ -18,6 +19,8 @@ function App() {
           <Route index element={<PlannerPage />} />
           <Route path="recipes" element={<RecipesPage />} />
           <Route path="recipes/new" element={<NewRecipePage />} />
+          {/* :id is a URL parameter; RecipePage reads it with useParams. */}
+          <Route path="recipes/:id" element={<RecipePage />} />
           <Route path="stock" element={<PrepStockPage />} />
           <Route path="shopping" element={<ShoppingPage />} />
           <Route path="settings" element={<SettingsPage />} />

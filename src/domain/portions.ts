@@ -40,3 +40,9 @@ export function formatAmount(amount: number, unit: IngredientUnit): string {
   }
   return amount < 10 ? decimalFormat.format(amount) : wholeFormat.format(amount)
 }
+
+/** Formats an amount with its unit: "75 g", "250 ml", or just "¼" for pieces. */
+export function formatQuantity(amount: number, unit: IngredientUnit): string {
+  const formatted = formatAmount(amount, unit)
+  return unit === 'piece' ? formatted : `${formatted} ${unit}`
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, forServings, toPerServing } from './portions'
+import { formatAmount, formatQuantity, forServings, toPerServing } from './portions'
 
 describe('toPerServing', () => {
   it('divides the amount by the number of servings', () => {
@@ -57,5 +57,16 @@ describe('formatAmount', () => {
 
   it('hides float noise from converting back and forth', () => {
     expect(formatAmount(forServings(toPerServing(500, 3), 3), 'g')).toBe('500')
+  })
+})
+
+describe('formatQuantity', () => {
+  it('adds the unit for grams and millilitres', () => {
+    expect(formatQuantity(75, 'g')).toBe('75 g')
+    expect(formatQuantity(2.5, 'ml')).toBe('2,5 ml')
+  })
+
+  it('shows pieces without a unit', () => {
+    expect(formatQuantity(0.25, 'piece')).toBe('¼')
   })
 })

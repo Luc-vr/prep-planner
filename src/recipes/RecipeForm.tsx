@@ -76,7 +76,7 @@ export function RecipeForm() {
       knownIngredients,
     )
     // This onSuccess runs only for this call, after the one in useSaveRecipe.
-    save.mutate(input, { onSuccess: () => navigate('/recipes') })
+    save.mutate(input, { onSuccess: (id) => navigate(`/recipes/${id}`) })
   }
 
   return (

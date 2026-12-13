@@ -29,7 +29,7 @@ Each step delivers something that works in the app and is committed directly to 
 - [x] Domain: convert servings and display pieces rounded (e.g. ¼ onion)
 - [x] Create recipe: form, ingredient suggestions, new ingredient on the spot, reorder steps
 - [x] Recipe list (search, archived shown separately)
-- [ ] Recipe detail
+- [x] Recipe detail
 - [ ] Edit recipe: the same form, prefilled with the amounts for the entered servings
 - [ ] Photo upload to Supabase Storage
 - [ ] Archive, and delete only when there are no batches or containers

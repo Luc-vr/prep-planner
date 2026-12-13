@@ -1,4 +1,4 @@
-import { findIngredientByName, type IngredientUnit } from './ingredients'
+import { findIngredientByName, type Ingredient, type IngredientUnit } from './ingredients'
 import { toPerServing } from './portions'
 
 /** A recipe as shown in the recipe list. */
@@ -7,6 +7,15 @@ export interface RecipeSummary {
   name: string
   /** ISO timestamp, or null for an active recipe. */
   archivedAt: string | null
+}
+
+/** A complete recipe, as shown on the recipe page. Amounts are per serving. */
+export interface Recipe extends RecipeSummary {
+  /** The number of servings it was entered for. */
+  servings: number
+  photoPath: string | null
+  ingredients: { ingredient: Ingredient; amountPerServing: number }[]
+  steps: string[]
 }
 
 /**
