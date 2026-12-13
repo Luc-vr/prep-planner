@@ -52,7 +52,7 @@ Each step delivers something that works in the app and is committed directly to 
 ## 6. Confirm cooking day
 
 - [x] Notice at the top of the week view for unconfirmed cooking days in the past
-- [x] Dialog: enter the actual number of servings; with fewer servings, choose which containers are dropped (most recently scheduled preselected)
+- [x] Dialog: enter the actual number of servings; with fewer servings, choose which containers are dropped (free containers preselected first, then the most recently scheduled)
 - [x] Containers whose time has already passed are marked as eaten right away
 
 ## 7. Prep stock and containers

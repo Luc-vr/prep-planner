@@ -48,7 +48,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 
 - If you open the app after the cooking day of a batch that has not been confirmed yet, you get a reminder to confirm the cooking day.
 - When confirming, you enter the actual number of servings. Only then do the containers go into the prep stock.
-- If you confirm fewer servings than planned, you choose which containers are dropped. The most recently scheduled containers are preselected.
+- If you confirm fewer servings than planned, you choose which containers are dropped. Free containers are preselected first, because dropping them changes no plan, then the most recently scheduled ones.
 - If the time of a scheduled container has already passed before you confirm the cooking day, the container stays in place. When you confirm, it is immediately marked as eaten.
 - As long as a batch has not been confirmed, you can move it, change the number of servings or cancel it.
 - If you cancel a batch, its scheduled containers disappear. Items this batch added to the shopping list that have not been checked off yet are removed.
@@ -102,7 +102,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 1. **Containers per meal slot.** Multiple containers possible, one by default.
 1. **Entering recipes.** You enter a recipe for a number of servings of your choice. It is stored per serving, together with the number of servings you entered it for. Pieces are only rounded for display.
 1. **Shopping list.** Manual items are linked to an ingredient if the name matches, otherwise they are free text. Checked-off items disappear after a day.
-1. **Confirming fewer servings.** You choose which containers are dropped. The most recently scheduled ones are preselected.
+1. **Confirming fewer servings.** You choose which containers are dropped. Free containers are preselected first, then the most recently scheduled ones.
 1. **Meal time passed before confirmation.** The container stays in place until you confirm the cooking day, and is then immediately marked as eaten.
 1. **Ingredient management (V2).** A separate screen to rename, merge and delete ingredients. In the MVP you fix a mistake in the recipe.
 1. **First launch.** The MVP has no separate empty state or welcome flow. Onboarding comes in V2.
@@ -172,7 +172,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 ### 9. Confirm cooking day
 
 - **Shows:** the batch with the planned number of servings.
-- **Actions:** enter the actual number of servings and confirm. With fewer servings you choose which containers are dropped, with the most recently scheduled ones preselected. Containers whose time has already passed are immediately marked as eaten.
+- **Actions:** enter the actual number of servings and confirm. With fewer servings you choose which containers are dropped, with free containers preselected first, then the most recently scheduled ones. Containers whose time has already passed are immediately marked as eaten.
 
 ### 10. Schedule container
 
