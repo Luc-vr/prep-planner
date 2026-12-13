@@ -23,6 +23,9 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
   const update = useUpdateBatch()
   const cancel = useCancelBatch()
   const addToShopping = useAddBatchToShoppingList()
+  // The batch prop is a snapshot from when the dialog opened, so a success
+  // in this dialog counts too.
+  const onShoppingList = batch.addedToShoppingList || addToShopping.isSuccess
 
   function handleUpdate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -73,10 +76,10 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
               <button
                 type="button"
                 onClick={() => addToShopping.mutate(batch.id)}
-                disabled={addToShopping.isPending || addToShopping.isSuccess}
+                disabled={addToShopping.isPending || onShoppingList}
                 className="link-action"
               >
-                {addToShopping.isSuccess ? t.batch.addedToShoppingList : t.batch.addToShoppingList}
+                {onShoppingList ? t.batch.addedToShoppingList : t.batch.addToShoppingList}
               </button>
               <button type="button" onClick={handleCancel} className="link-action text-alert">
                 {t.batch.cancel}

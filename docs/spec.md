@@ -42,7 +42,7 @@ The app's UI is in Dutch by default and can be switched to English in the settin
 
 - You choose a recipe, a date and the number of servings.
 - For each serving you choose: schedule it right away on a day and meal slot, or keep it as a free container in the prep stock.
-- You can add the ingredients to the shopping list with one button.
+- You can add the ingredients to the shopping list with one button, once per batch. If you then change the number of servings of a batch that is not confirmed yet, the items it added that are not checked off yet change along with it.
 
 ## Confirming a cooking day
 

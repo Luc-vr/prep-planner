@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { batchesAwaitingConfirmation, confirmationChange, type Batch } from './batches'
 
 function batch(id: string, cookDate: string, confirmedAt: string | null = null): Batch {
-  return { id, recipeId: 'r', recipeName: 'Curry', cookDate, servings: 4, confirmedAt }
+  return { id, recipeId: 'r', recipeName: 'Curry', cookDate, servings: 4, confirmedAt, addedToShoppingList: false }
 }
 
 describe('batchesAwaitingConfirmation', () => {

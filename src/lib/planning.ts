@@ -98,7 +98,7 @@ export function useBatchContainers(batchId: string) {
   })
 }
 
-const batchColumns = 'id, recipe_id, cook_date, servings, confirmed_at, recipes (name)'
+const batchColumns = 'id, recipe_id, cook_date, servings, confirmed_at, added_to_shopping_list_at, recipes (name)'
 
 interface BatchRow {
   id: string
@@ -106,6 +106,7 @@ interface BatchRow {
   cook_date: string
   servings: number
   confirmed_at: string | null
+  added_to_shopping_list_at: string | null
   recipes: { name: string }
 }
 
@@ -117,6 +118,7 @@ function toBatch(row: BatchRow): Batch {
     cookDate: row.cook_date,
     servings: row.servings,
     confirmedAt: row.confirmed_at,
+    addedToShoppingList: row.added_to_shopping_list_at !== null,
   }
 }
 
@@ -179,7 +181,7 @@ export function usePlanBatch() {
   })
 }
 
-/** Adds the ingredients of a batch (x servings) to the shopping list. */
+/** Adds the ingredients of a batch (x servings) to the shopping list, once per batch. */
 export async function addBatchToShoppingList(batchId: string): Promise<void> {
   const { error } = await supabase.rpc('add_batch_to_shopping_list', { p_batch_id: batchId })
   if (error) throw error

@@ -6,6 +6,8 @@ export interface Batch {
   servings: number
   /** ISO timestamp, or null while the cooking day is not confirmed. */
   confirmedAt: string | null
+  /** The ingredients are on the shopping list already; they can be added only once. */
+  addedToShoppingList: boolean
 }
 
 /** Batches whose cooking day has passed without being confirmed, oldest first. */

@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       batches: {
         Row: {
+          added_to_shopping_list_at: string | null
           confirmed_at: string | null
           cook_date: string
           created_at: string
@@ -26,6 +27,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          added_to_shopping_list_at?: string | null
           confirmed_at?: string | null
           cook_date: string
           created_at?: string
@@ -35,6 +37,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          added_to_shopping_list_at?: string | null
           confirmed_at?: string | null
           cook_date?: string
           created_at?: string

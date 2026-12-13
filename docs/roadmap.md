@@ -89,6 +89,10 @@ The steps that only guests see come first, and `AuthGate` switches to guest acco
 - [x] `AuthGate`: sign in anonymously when there is no session, instead of showing the login screen
 - [x] Cleanup job for unused guest accounts: `pg_cron` runs `private.delete_unused_guest_accounts()` every night
 
+## 11. Small additions
+
+- [x] Add the ingredients of a batch to the shopping list only once, and scale its unchecked items when the servings change
+
 ## Decisions
 
 - **Automatic "eaten".** Derived in the app, not stored: a scheduled container in stock counts as eaten once the time of its meal slot has passed (`effectiveStatus` in `src/domain/containers.ts`). The browser knows the local time zone, and no cron job is needed. Statuses set by hand (eaten, discarded) are stored.
