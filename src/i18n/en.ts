@@ -56,6 +56,7 @@ export const en: Messages = {
     guest: 'You are using a guest account.',
     signedInAs: (email: string) => `Signed in as ${email}`,
     signOut: 'Sign out',
+    signInLosesGuestData: 'You are using a guest account. If you sign in to another account, you lose the data of this guest account: it is not moved over. Want to keep it? Create an account first.',
     create: 'Create account',
     creating: 'Creating account…',
     createTitle: 'Create account',

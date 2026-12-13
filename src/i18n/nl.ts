@@ -57,6 +57,7 @@ export const nl = {
     guest: 'Je gebruikt een gastaccount.',
     signedInAs: (email: string) => `Ingelogd als ${email}`,
     signOut: 'Uitloggen',
+    signInLosesGuestData: 'Je gebruikt nu een gastaccount. Log je in op een ander account, dan ben je de gegevens van dit gastaccount kwijt: ze worden niet overgezet. Wil je ze houden? Maak dan eerst een account aan.',
     create: 'Account aanmaken',
     creating: 'Bezig met aanmaken…',
     createTitle: 'Account aanmaken',
