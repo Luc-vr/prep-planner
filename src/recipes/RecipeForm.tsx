@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { findIngredientByName, type IngredientUnit } from '../domain/ingredients'
+import { moveItem } from '../domain/moveItem'
 import { findDuplicateIngredientName, toRecipeInput } from '../domain/recipes'
 import { useIngredients } from '../lib/ingredients'
 import { useSaveRecipe } from '../lib/recipes'
@@ -187,6 +188,26 @@ export function RecipeForm() {
               rows={2}
               className="min-w-0 flex-1 rounded border px-2 py-1"
             />
+            <div className="flex flex-col">
+              <button
+                type="button"
+                aria-label={`Stap ${index + 1} omhoog`}
+                onClick={() => setSteps((rows) => moveItem(rows, index, index - 1))}
+                disabled={index === 0}
+                className="px-2 disabled:opacity-30"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                aria-label={`Stap ${index + 1} omlaag`}
+                onClick={() => setSteps((rows) => moveItem(rows, index, index + 1))}
+                disabled={index === steps.length - 1}
+                className="px-2 disabled:opacity-30"
+              >
+                ↓
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => setSteps((rows) => rows.filter((r) => r.key !== row.key))}
