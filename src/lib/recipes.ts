@@ -1,14 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Recipe, RecipeInput, RecipeSummary } from '../domain/recipes'
 import { ingredientsKey } from './ingredients'
+import { removeRecipePhoto, uploadRecipePhoto } from './recipePhotos'
 import { supabase } from './supabase'
 
 export const recipesKey = ['recipes']
 
 async function fetchRecipes(): Promise<RecipeSummary[]> {
-  const { data, error } = await supabase.from('recipes').select('id, name, archived_at').order('name')
+  const { data, error } = await supabase
+    .from('recipes')
+    .select('id, name, photo_path, archived_at')
+    .order('name')
   if (error) throw error
-  return data.map((row) => ({ id: row.id, name: row.name, archivedAt: row.archived_at }))
+  return data.map((row) => ({
+    id: row.id,
+    name: row.name,
+    photoPath: row.photo_path,
+    archivedAt: row.archived_at,
+  }))
 }
 
 /** All recipes, active and archived, sorted by name. */
@@ -56,8 +65,21 @@ export function useRecipe(id: string) {
   return useQuery({ queryKey: [...recipesKey, id], queryFn: () => fetchRecipe(id) })
 }
 
-/** Saves a recipe via the save_recipe database function. Returns its id. */
-async function saveRecipe(input: RecipeInput & { id?: string }): Promise<string> {
+export interface SaveRecipeVariables extends RecipeInput {
+  /** Leave out for a new recipe. */
+  id?: string
+  /** A new photo to upload, replacing the current one. */
+  photo?: File | null
+  /** Remove the current photo without a new one. */
+  removePhoto?: boolean
+  currentPhotoPath?: string | null
+}
+
+/**
+ * Saves a recipe via the save_recipe database function, then uploads or
+ * removes its photo. Returns the recipe id.
+ */
+async function saveRecipe(input: SaveRecipeVariables): Promise<string> {
   const { data, error } = await supabase.rpc('save_recipe', {
     p_recipe_id: input.id,
     p_name: input.name,
@@ -70,7 +92,20 @@ async function saveRecipe(input: RecipeInput & { id?: string }): Promise<string>
     p_steps: input.steps,
   })
   if (error) throw error
-  return data
+  const id = data
+
+  if (input.photo || input.removePhoto) {
+    const newPath = input.photo ? await uploadRecipePhoto(id, input.photo) : null
+    const { error: updateError } = await supabase
+      .from('recipes')
+      .update({ photo_path: newPath })
+      .eq('id', id)
+    if (updateError) throw updateError
+    // The old file is no longer used. If removing it fails, the recipe is
+    // still correct; only an unused file stays behind.
+    if (input.currentPhotoPath) await removeRecipePhoto(input.currentPhotoPath).catch(() => {})
+  }
+  return id
 }
 
 export function useSaveRecipe() {

@@ -5,7 +5,9 @@ import { moveItem } from '../domain/moveItem'
 import { toEditableAmount } from '../domain/portions'
 import { findDuplicateIngredientName, toRecipeInput, type Recipe } from '../domain/recipes'
 import { useIngredients } from '../lib/ingredients'
+import { MAX_PHOTO_BYTES } from '../lib/recipePhotos'
 import { useSaveRecipe } from '../lib/recipes'
+import { RecipePhoto } from './RecipePhoto'
 
 const unitLabels: Record<IngredientUnit, string> = { g: 'g', ml: 'ml', piece: 'stuks' }
 
@@ -63,6 +65,10 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
   const [steps, setSteps] = useState(() =>
     recipe && recipe.steps.length > 0 ? recipe.steps.map((text) => newStepRow(text)) : [newStepRow()],
   )
+  // A file input cannot be controlled (its value is read-only), so the
+  // chosen file is kept in state from its onChange.
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [removePhoto, setRemovePhoto] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
   function updateIngredient(key: string, changes: Partial<IngredientRow>) {
@@ -81,6 +87,10 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
       setFormError(`${duplicate} staat twee keer in het recept.`)
       return
     }
+    if (photo && photo.size > MAX_PHOTO_BYTES) {
+      setFormError('De foto is groter dan 5 MB.')
+      return
+    }
     setFormError(null)
 
     const input = toRecipeInput(
@@ -97,7 +107,16 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
       knownIngredients,
     )
     // This onSuccess runs only for this call, after the one in useSaveRecipe.
-    save.mutate({ ...input, id: recipe?.id }, { onSuccess: (id) => navigate(`/recipes/${id}`) })
+    save.mutate(
+      {
+        ...input,
+        id: recipe?.id,
+        photo,
+        removePhoto,
+        currentPhotoPath: recipe?.photoPath ?? null,
+      },
+      { onSuccess: (id) => navigate(`/recipes/${id}`) },
+    )
   }
 
   return (
@@ -125,6 +144,32 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
           />
         </label>
       </div>
+
+      <fieldset className="space-y-2">
+        <legend className="font-semibold">Foto</legend>
+        {recipe?.photoPath && !photo && !removePhoto && (
+          <RecipePhoto path={recipe.photoPath} alt="" className="h-32 w-32 rounded object-cover" />
+        )}
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-label="Foto kiezen"
+          onChange={(e) => {
+            setPhoto(e.target.files?.[0] ?? null)
+            setRemovePhoto(false)
+          }}
+        />
+        {recipe?.photoPath && !photo && (
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={removePhoto}
+              onChange={(e) => setRemovePhoto(e.target.checked)}
+            />
+            Foto verwijderen
+          </label>
+        )}
+      </fieldset>
 
       <fieldset className="space-y-2">
         <legend className="font-semibold">Ingrediënten voor {servings || '…'} porties</legend>

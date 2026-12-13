@@ -5,6 +5,8 @@ import { toPerServing } from './portions'
 export interface RecipeSummary {
   id: string
   name: string
+  /** Path in storage, or null without a photo. */
+  photoPath: string | null
   /** ISO timestamp, or null for an active recipe. */
   archivedAt: string | null
 }
@@ -13,7 +15,6 @@ export interface RecipeSummary {
 export interface Recipe extends RecipeSummary {
   /** The number of servings it was entered for. */
   servings: number
-  photoPath: string | null
   ingredients: { ingredient: Ingredient; amountPerServing: number }[]
   steps: string[]
 }

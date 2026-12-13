@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { formatQuantity } from '../domain/portions'
 import { useRecipe } from '../lib/recipes'
+import { RecipePhoto } from '../recipes/RecipePhoto'
 
 /** One recipe: name, ingredients per serving and steps. */
 export function RecipePage() {
@@ -40,6 +41,7 @@ export function RecipePage() {
           Bewerken
         </Link>
       </div>
+      <RecipePhoto path={recipe.photoPath} alt={recipe.name} className="max-h-80 rounded object-cover" />
       <p>Ingevoerd voor {recipe.servings} porties.</p>
       {recipe.archivedAt && <p>Dit recept is gearchiveerd.</p>}
 
