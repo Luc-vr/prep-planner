@@ -1,20 +1,27 @@
+import { Route, Routes } from 'react-router'
 import { AuthGate } from './auth/AuthGate'
-import { supabase } from './lib/supabase'
+import { AppLayout } from './layout/AppLayout'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { PlannerPage } from './pages/PlannerPage'
+import { PrepStockPage } from './pages/PrepStockPage'
+import { RecipesPage } from './pages/RecipesPage'
+import { SettingsPage } from './pages/SettingsPage'
+import { ShoppingPage } from './pages/ShoppingPage'
 
 function App() {
   return (
     <AuthGate>
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <h1 className="text-3xl font-bold">Prep Planner</h1>
-        {/* Temporary: moves to the settings page in step 2. */}
-        <button
-          type="button"
-          onClick={() => supabase.auth.signOut()}
-          className="text-sm text-gray-600 underline"
-        >
-          Uitloggen
-        </button>
-      </main>
+      <Routes>
+        {/* Layout route: no path, it only wraps its children via <Outlet />. */}
+        <Route element={<AppLayout />}>
+          <Route index element={<PlannerPage />} />
+          <Route path="recipes" element={<RecipesPage />} />
+          <Route path="stock" element={<PrepStockPage />} />
+          <Route path="shopping" element={<ShoppingPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
     </AuthGate>
   )
 }

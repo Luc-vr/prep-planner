@@ -11,11 +11,11 @@ Each step delivers something that works in the app and is committed directly to 
 - [x] Supabase CLI: migrations in `supabase/migrations/` and `pnpm db:types` for the `Database` types
 - [x] Link the CLI to the Supabase project: `pnpm exec supabase login` and `pnpm exec supabase link` *(manual, own account)*
 - [x] Login screen with a single account (Supabase Auth, email and password)
-- [ ] Turn off sign-ups and create your account in the Supabase dashboard *(manual, own account)*
+- [x] Turn off sign-ups and create your account in the Supabase dashboard *(manual, own account)*
 
 ## 1. App skeleton
 
-- [ ] Routing (React Router or similar, discuss first)
+- [x] Routing (React Router, declarative mode)
 - [ ] Layout with main navigation: Planner, Recipes, Prep stock, Shopping, plus a settings icon
 - [ ] Decide how data is fetched: custom hooks or TanStack Query (discuss first)
 
