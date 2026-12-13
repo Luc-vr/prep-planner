@@ -1,0 +1,180 @@
+# Prep Planner – Functional spec
+
+The app's UI is in Dutch. This spec uses English terms, which match the names in the code. The glossary gives the Dutch UI label for each term.
+
+# Glossary
+
+| **Term** | **Dutch (UI)** | **Meaning** |
+|---|---|---|
+| Recipe | Recept | Name, photo, ingredients (per serving) and preparation steps |
+| Ingredient | Ingrediënt | An item from the fixed ingredient list: a name and a fixed unit (g, ml or piece). A recipe lists the amount per serving for each ingredient |
+| Batch | Bereiding | A cooking session: a recipe × a number of servings on a date |
+| Container | Bakje | One serving from a batch, with a status: planned, in stock, eaten or discarded. It is either scheduled (linked to a day and meal slot) or free |
+| Meal slot | Maaltijdmoment | Breakfast, lunch or dinner, each with a time. You choose which ones you use and at what time |
+| Prep stock | Prepvoorraad | All containers you have at home |
+| Ingredient stock | Ingrediëntenvoorraad | (V2) How much you have at home of your stock items: ingredients you buy in bulk, such as chicken and rice |
+
+# MVP
+
+## Recipes
+
+*As a user I want to save recipes, so that I can schedule them later.*
+
+- A recipe has a name (required), a photo (optional), at least one ingredient and zero or more steps.
+- Steps are in a fixed order that you can change.
+- You enter a recipe for a number of servings of your choice. The app converts the amounts to 1 serving and stores them that way. Amounts in pieces are only rounded for display, for example ¼ onion.
+- Ingredients come from a fixed ingredient list. Each ingredient has a name and one fixed unit: g, ml or piece (default g). While entering, you get suggestions from that list, and you create a new ingredient on the spot. That unit applies everywhere: in recipes, stock and the shopping list.
+- You can edit a recipe. Changes only apply to batches that have not been confirmed yet. A recipe with batches or containers cannot be deleted, only archived.
+
+## Planner
+
+*As a user I want to see per week what I eat and when I cook.*
+
+- The week view shows Monday through Sunday, with the meal slots and scheduled containers for each day. The days are stacked vertically. On mobile you see one week, on desktop three weeks side by side.
+- A meal slot can hold multiple containers. By default you schedule one.
+- You choose which meal slots you use (breakfast, lunch and/or dinner) and at what time they are.
+- Cooking days (batches) are visible in the overview.
+- You can browse to the previous and next week.
+
+*As a user I want to plan a batch, so that I know what to cook and when I eat what.*
+
+- You choose a recipe, a date and the number of servings.
+- For each serving you choose: schedule it right away on a day and meal slot, or keep it as a free container in the prep stock.
+- You can add the ingredients to the shopping list with one button.
+
+## Confirming a cooking day
+
+*As a user I want to confirm that I cooked, so that my prep stock matches what I actually have at home.*
+
+- If you open the app after the cooking day of a batch that has not been confirmed yet, you get a reminder to confirm the cooking day.
+- When confirming, you enter the actual number of servings. Only then do the containers go into the prep stock.
+- If you confirm fewer servings than planned, you choose which containers are dropped. The most recently scheduled containers are preselected.
+- If the time of a scheduled container has already passed before you confirm the cooking day, the container stays in place. When you confirm, it is immediately marked as eaten.
+- As long as a batch has not been confirmed, you can move it, change the number of servings or cancel it.
+- If you cancel a batch, its scheduled containers disappear. Items this batch added to the shopping list that have not been checked off yet are removed.
+
+## Prep stock
+
+*As a user I want to see how many containers I have of each dish, so that I don't forget anything or throw anything away.*
+
+- Containers go into the prep stock as soon as you confirm the cooking day of their batch.
+- For each recipe you see the number of containers: total, scheduled and free. For each recipe you can expand the containers, with their cooking date.
+- You can schedule a free container later.
+- A scheduled container is automatically marked as eaten after the time of the meal slot it is scheduled on. You change those times in the settings.
+- A container you did not eat can be put back in stock as a free container, or discarded. You can also do this afterwards.
+- You can correct the stock manually, for example if you threw away a container or ate an extra one.
+
+## Shopping list
+
+*As a user I want a shopping list, so that I can get everything in one go.*
+
+- You can add items manually. If the name matches an ingredient, the item is linked to it and added up. Otherwise it stays free text, such as toilet paper.
+- From a batch, the ingredients × the number of servings are added.
+- An ingredient that is already on the list is added up instead of shown twice.
+- Checked-off items are automatically removed from the list one day after being checked off.
+
+# V2
+
+1. **Import a recipe from a URL.** Name, photo, ingredients and steps are filled in automatically as far as possible. You always review the result before saving, and amounts are converted to 1 serving. Most recipe sites include schema.org Recipe data, which makes scraping easier.
+1. **Cooking mode.** You go through the recipe step by step and the screen stays on (using the Wake Lock API). A step can have an optional timer that you start per step.
+1. **Macros.** Ingredients are linked to a nutrition database, and the macros per serving are calculated automatically.
+1. **Tags.** There is a list of default tags and you can add your own. In the recipe list you can filter by tags.
+1. **Tablespoon and teaspoon.** Extra units in recipes, converted to the ingredient's fixed unit.
+1. **Ingredient stock.** You mark ingredients you buy in bulk as stock items (such as chicken, rice or oats) and see how much of them you have at home. For each stock item you set a minimum stock; if the stock drops below it, the item is automatically added to the shopping list. On the cooking day the usage is deducted, and stock items checked off on the shopping list are added to the stock. When planning a batch you get a warning if the stock falls short, including batches that are already planned. You can always correct the amount manually.
+1. **Shelf life.** For each recipe you record how many days it keeps in the fridge and in the freezer. For each container you see whether it is in the fridge or the freezer and until when it keeps, counted from the cooking date. If you schedule a container after that date, you get a warning. Still open: what happens to the shelf life when you move a container from the freezer to the fridge.
+1. **Onboarding.** A welcome flow when you open the app for the first time, in which you set up your meal slots, for example.
+1. **Ingredient management.** A screen under Settings to rename, merge and delete ingredients when they are not used anywhere. Still open: merging ingredients with different units.
+1. **Login.** Accounts with sign-in. The MVP works without login, for a single user.
+
+# Decisions
+
+1. **Ingredient stock.** Moved to V2 to keep the MVP small. Decisions that only apply to it are marked (V2).
+1. **Units and stock.** Each ingredient gets one fixed unit (g, ml or piece) that applies everywhere. Tablespoon and teaspoon come in V2.
+1. **Containers.** A container has a status: planned, in stock, eaten or discarded. It only goes into stock when you confirm the cooking day.
+1. **Deducting ingredient stock (V2).** Usage is deducted on the cooking day.
+1. **Replenishing stock (V2).** By checking off stock items on the shopping list, or manually.
+1. **Shelf life (V2).** For each recipe you record how many days it keeps in the fridge and in the freezer. Each container records whether it is in the fridge or the freezer. Scheduling after the expiry date gives a warning.
+1. **Confirming a cooking day.** Containers only go into stock when you confirm the cooking day. After the cooking day you get a reminder when you open the app.
+1. **Changing a batch.** Until it is confirmed, you can move, change or cancel a batch. Cancelling also removes the unchecked items this batch put on the shopping list.
+1. **Ingredient list.** Ingredients are in one fixed list with a name and a unit. Recipes refer to it. You create new ingredients on the spot.
+1. **Changing and deleting recipes.** Changes only apply to batches that have not been confirmed yet. A recipe with batches or containers can only be archived.
+1. **Eaten.** A scheduled container is automatically marked as eaten after the time of its meal slot.
+1. **Containers per meal slot.** Multiple containers possible, one by default.
+1. **Entering recipes.** You enter a recipe for a number of servings of your choice. It is stored per serving. Pieces are only rounded for display.
+1. **Shopping list.** Manual items are linked to an ingredient if the name matches, otherwise they are free text. Checked-off items disappear after a day.
+1. **Confirming fewer servings.** You choose which containers are dropped. The most recently scheduled ones are preselected.
+1. **Meal time passed before confirmation.** The container stays in place until you confirm the cooking day, and is then immediately marked as eaten.
+1. **Ingredient management (V2).** A separate screen to rename, merge and delete ingredients. In the MVP you fix a mistake in the recipe.
+1. **First launch.** The MVP has no separate empty state or welcome flow. Onboarding comes in V2.
+1. **Week view.** The days are stacked vertically. On desktop three weeks are shown side by side.
+1. **Uneaten containers.** You put them back in stock or discard them. You can also do this afterwards.
+1. **Meal slots.** Configurable, with three options: breakfast, lunch and dinner. Each slot has a time that you change in the settings.
+1. **Login.** The MVP works without login, for a single user. Accounts come in V2.
+1. **Bulk stock (V2).** Only stock items (such as chicken and rice) are tracked. If an item drops below its minimum stock, it is automatically added to the shopping list.
+
+# Scope
+
+The MVP consists of recipes, planner, prep stock and the shopping list. The ingredient stock and shelf life come in V2, so the MVP can be completed without stock logic for ingredients and without shelf-life calculations.
+
+# Screens
+
+The app has a main navigation with four sections: Planner, Recipes (*Recepten*), Prep stock (*Prepvoorraad*) and Shopping (*Boodschappen*). Settings are behind an icon. Dialogs open on top of a page.
+
+## Pages
+
+### 1. Week view (home screen)
+
+- **Shows:** the days from Monday through Sunday stacked vertically, with the selected meal slots and scheduled containers for each day. On desktop three weeks are shown side by side. Cooking days are highlighted. If a cooking day is awaiting confirmation, a notice appears at the top.
+- **Actions:** browse to the previous or next week, plan a batch, schedule a free container on an empty meal slot, open a container and open a cooking day.
+
+### 2. Recipe list
+
+- **Shows:** all recipes with name and photo. Archived recipes are shown separately.
+- **Actions:** search by name, add a new recipe and open a recipe.
+
+### 3. Recipe
+
+- **Shows:** photo, name, ingredients with the amount per serving, and the steps in order.
+- **Actions:** edit, plan a batch with this recipe, and archive. Deleting is only possible if there are no batches or containers of it.
+
+### 4. Create and edit recipe
+
+- **Shows:** a form with name, photo, the number of servings you are entering the recipe for, the ingredients with amounts, and the steps.
+- **Actions:** choose an ingredient with suggestions from the ingredient list or create a new one on the spot with a unit, add, remove and reorder steps, and save.
+
+### 5. Prep stock
+
+- **Shows:** for each recipe the number of containers (total, scheduled and free). For each recipe you can expand the containers, with their cooking date and where they are scheduled.
+- **Actions:** schedule a free container, open a container and correct the stock manually.
+
+### 6. Shopping list
+
+- **Shows:** all items, with ingredients added up and shown with their unit. Checked-off items are shown struck through until they disappear after a day.
+- **Actions:** add an item with suggestions from the ingredient list, check and uncheck items, and delete an item.
+
+### 7. Settings
+
+- **Shows:** the meal slots breakfast, lunch and dinner.
+- **Actions:** turn meal slots on and off and set the time for each slot.
+
+## Dialogs
+
+### 8. Plan and edit batch
+
+- **Shows:** recipe, date, number of servings, and for each serving whether it is scheduled (day and meal slot) or stays free.
+- **Actions:** save and add the ingredients to the shopping list. For a batch that has not been confirmed yet, also: move, change the number of servings and cancel.
+
+### 9. Confirm cooking day
+
+- **Shows:** the batch with the planned number of servings.
+- **Actions:** enter the actual number of servings and confirm. With fewer servings you choose which containers are dropped, with the most recently scheduled ones preselected. Containers whose time has already passed are immediately marked as eaten.
+
+### 10. Schedule container
+
+- **Shows:** from the week view, the free containers per recipe. From the prep stock, a choice of day and meal slot.
+- **Actions:** link a container to a day and meal slot.
+
+### 11. Container
+
+- **Shows:** recipe, cooking date, status and the moment it is scheduled for.
+- **Actions:** move to a different moment, put back as a free container, and discard. Discarding is also possible afterwards, for a container that has already been marked as eaten.

@@ -1,70 +1,70 @@
-# Roadmap MVP
+# MVP roadmap
 
-Elke stap levert iets op wat in de app werkt, en wordt direct op `main` gecommit. De volgorde is zo gekozen dat elke stap voortbouwt op de vorige. Details staan in [de spec](../uitgewerkte-spec.md).
+Each step delivers something that works in the app and is committed directly to `main`. The order is chosen so that each step builds on the previous one. Details are in [the spec](spec.md).
 
-## 0. Fundament
+## 0. Foundation
 
 - [x] Vitest, `pnpm check`, vercel.json
-- [x] Supabase-client en env-variabelen
-- [ ] Repo koppelen aan Vercel en env-variabelen daar instellen *(handmatig, eigen account)*
-- [ ] Supabase-project aanmaken *(handmatig, eigen account)*
-- [ ] Supabase CLI: migraties in `supabase/migrations/` en `supabase gen types` voor `Database`-types
-- [ ] Toegang beveiligen: één account (Supabase Auth) en RLS op alle tabellen. De spec zegt "MVP zonder login", maar met een publieke URL is een login nodig om je data af te schermen. Zie "Open beslissingen".
+- [x] Supabase client and env variables
+- [ ] Connect the repo to Vercel and set the env variables there *(manual, own account)*
+- [x] Create the Supabase project *(manual, own account)*
+- [ ] Supabase CLI: migrations in `supabase/migrations/` and `supabase gen types` for the `Database` types
+- [ ] Secure access: one account (Supabase Auth) and RLS on all tables. The spec says "MVP without login", but with a public URL a login is needed to protect your data. See "Open decisions".
 
-## 1. App-skelet
+## 1. App skeleton
 
-- [ ] Routing (React Router of vergelijkbaar, eerst overleggen)
-- [ ] Layout met hoofdnavigatie: Planner, Recepten, Prepvoorraad, Boodschappen, plus een instellingen-icoon
-- [ ] Kiezen hoe data wordt opgehaald: zelf met hooks of met TanStack Query (eerst overleggen)
+- [ ] Routing (React Router or similar, discuss first)
+- [ ] Layout with main navigation: Planner, Recipes, Prep stock, Shopping, plus a settings icon
+- [ ] Decide how data is fetched: custom hooks or TanStack Query (discuss first)
 
-## 2. Instellingen: maaltijdmomenten
+## 2. Settings: meal slots
 
-- [ ] Tabel en scherm: ontbijt, lunch en diner aan- en uitzetten, met een tijdstip per moment
+- [ ] Table and screen: turn breakfast, lunch and dinner on and off, with a time for each slot
 
-## 3. Ingrediënten en recepten
+## 3. Ingredients and recipes
 
-- [ ] Datamodel: `ingredients`, `recipes`, `recipe_ingredients` (hoeveelheid per portie) en `recipe_steps` (volgorde)
-- [ ] Domein: porties omrekenen en stuks afgerond weergeven (bijv. ¼ ui)
-- [ ] Recept aanmaken en bewerken: formulier, ingrediënt-suggesties, nieuw ingrediënt ter plekke, stappen herordenen
-- [ ] Foto-upload naar Supabase Storage
-- [ ] Receptenlijst (zoeken, gearchiveerd apart) en receptdetail
-- [ ] Archiveren, en verwijderen alleen zonder bereidingen of bakjes
+- [ ] Data model: `ingredients`, `recipes`, `recipe_ingredients` (amount per serving) and `recipe_steps` (order)
+- [ ] Domain: convert servings and display pieces rounded (e.g. ¼ onion)
+- [ ] Create and edit recipe: form, ingredient suggestions, new ingredient on the spot, reorder steps
+- [ ] Photo upload to Supabase Storage
+- [ ] Recipe list (search, archived shown separately) and recipe detail
+- [ ] Archive, and delete only when there are no batches or containers
 
-## 4. Planner (weekoverzicht)
+## 4. Planner (week view)
 
-- [ ] Weekoverzicht ma–zo met maaltijdmomenten, bladeren per week, op desktop drie weken naast elkaar
-- [ ] Datamodel: `batches` en `containers`
-- [ ] Bereiding plannen: recept, datum en porties, per portie inplannen of vrij laten
-- [ ] Bereiding verplaatsen, aanpassen en annuleren zolang hij niet bevestigd is
-- [ ] Kookdagen gemarkeerd in het overzicht
+- [ ] Week view Mon–Sun with meal slots, browse by week, three weeks side by side on desktop
+- [ ] Data model: `batches` and `containers`
+- [ ] Plan a batch: recipe, date and servings, schedule each serving or keep it free
+- [ ] Move, change and cancel a batch as long as it is not confirmed
+- [ ] Cooking days highlighted in the overview
 
-## 5. Boodschappenlijst
+## 5. Shopping list
 
-- [ ] Handmatige items: gekoppeld aan een ingrediënt of vrije tekst, en optellen bij hetzelfde ingrediënt
-- [ ] Ingrediënten van een bereiding toevoegen (× porties)
-- [ ] Afvinken en weer aanvinken; afgevinkte items na een dag automatisch weg
-- [ ] Annuleren van een bereiding haalt de niet-afgevinkte items van die bereiding weg
+- [ ] Manual items: linked to an ingredient or free text, and added up for the same ingredient
+- [ ] Add the ingredients of a batch (× servings)
+- [ ] Check and uncheck; checked-off items removed automatically after a day
+- [ ] Cancelling a batch removes that batch's unchecked items
 
-## 6. Kookdag bevestigen
+## 6. Confirm cooking day
 
-- [ ] Melding bovenaan het weekoverzicht bij onbevestigde kookdagen in het verleden
-- [ ] Dialoog: echt aantal porties invullen, bij minder porties bakjes kiezen die vervallen (laatst ingeplande voorgeselecteerd)
-- [ ] Bakjes waarvan het moment al voorbij is direct op "gegeten" zetten
+- [ ] Notice at the top of the week view for unconfirmed cooking days in the past
+- [ ] Dialog: enter the actual number of servings; with fewer servings, choose which containers are dropped (most recently scheduled preselected)
+- [ ] Containers whose time has already passed are marked as eaten right away
 
-## 7. Prepvoorraad en bakjes
+## 7. Prep stock and containers
 
-- [ ] Overzicht per recept: totaal, ingepland en vrij, uitklapbaar met kookdatum
-- [ ] Vrij bakje inplannen, zowel vanuit de voorraad als vanuit het weekoverzicht
-- [ ] Bakje-dialoog: verplaatsen, terugzetten als vrij bakje, weggooien (ook achteraf)
-- [ ] Automatisch "gegeten" na het tijdstip van het maaltijdmoment
-- [ ] Voorraad handmatig corrigeren
+- [ ] Overview per recipe: total, scheduled and free, expandable with cooking date
+- [ ] Schedule a free container, from both the prep stock and the week view
+- [ ] Container dialog: move, put back as a free container, discard (also afterwards)
+- [ ] Automatically "eaten" after the time of the meal slot
+- [ ] Correct the stock manually
 
-## 8. Afronding MVP
+## 8. MVP wrap-up
 
-- [ ] PWA (installeerbaar op telefoon)
-- [ ] GitHub Action die `pnpm check` op elke push naar `main` draait
+- [ ] PWA (installable on phone)
+- [ ] GitHub Action that runs `pnpm check` on every push to `main`
 
-## Open beslissingen
+## Open decisions
 
-- **Login.** De spec plant accounts pas in V2, maar met Supabase en een publieke Vercel-URL is minimaal één account met RLS nodig. Anders is de database open voor iedereen die de URL vindt. Voorstel: in stap 0 één e-mail/wachtwoord-account, zonder registratiescherm.
-- **Automatisch "gegeten" en het wissen van afgevinkte items.** Doen we dit bij het openen van de app (client-side), of met een databasefunctie of cron (`pg_cron`)?
+- **Login.** The spec plans accounts for V2, but with Supabase and a public Vercel URL at least one account with RLS is needed. Otherwise the database is open to anyone who finds the URL. Proposal: in step 0, a single email/password account without a sign-up screen.
+- **Automatic "eaten" and removing checked-off items.** Do we do this when the app opens (client-side), or with a database function or cron job (`pg_cron`)?
