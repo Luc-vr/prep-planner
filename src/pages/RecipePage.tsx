@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { formatQuantity } from '../domain/portions'
 import { useRecipe } from '../lib/recipes'
+import { RecipeActions } from '../recipes/RecipeActions'
 import { RecipePhoto } from '../recipes/RecipePhoto'
 
 /** One recipe: name, ingredients per serving and steps. */
@@ -67,6 +68,8 @@ export function RecipePage() {
           </ol>
         </section>
       )}
+
+      <RecipeActions recipe={recipe} />
     </article>
   )
 }

@@ -119,3 +119,44 @@ export function useSaveRecipe() {
     },
   })
 }
+
+async function setArchived({ id, archived }: { id: string; archived: boolean }): Promise<void> {
+  const { error } = await supabase
+    .from('recipes')
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq('id', id)
+  if (error) throw error
+}
+
+/** Archive or restore a recipe. */
+export function useSetRecipeArchived() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: setArchived,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recipesKey }),
+  })
+}
+
+/** Thrown when a recipe still has batches; the database refuses to delete it. */
+export class RecipeInUseError extends Error {
+  constructor() {
+    super('Recipe has batches or containers')
+  }
+}
+
+async function deleteRecipe(recipe: { id: string; photoPath: string | null }): Promise<void> {
+  const { error } = await supabase.from('recipes').delete().eq('id', recipe.id)
+  // 23503: a foreign key (batches.recipe_id, on delete restrict) still points here.
+  if (error?.code === '23503') throw new RecipeInUseError()
+  if (error) throw error
+  if (recipe.photoPath) await removeRecipePhoto(recipe.photoPath).catch(() => {})
+}
+
+/** Delete a recipe. Fails with RecipeInUseError when it has batches. */
+export function useDeleteRecipe() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteRecipe,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recipesKey }),
+  })
+}
