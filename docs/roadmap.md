@@ -21,7 +21,7 @@ Each step delivers something that works in the app and is committed directly to 
 
 ## 2. Settings: meal slots
 
-- [ ] Table and screen: turn breakfast, lunch and dinner on and off, with a time for each slot
+- [x] Table and screen: turn breakfast, lunch and dinner on and off, with a time for each slot
 
 ## 3. Ingredients and recipes
 

@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
+import { MealSlotsSection } from '../settings/MealSlotsSection'
 
 export function SettingsPage() {
   const queryClient = useQueryClient()
@@ -13,6 +14,7 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col items-start gap-4">
       <h1 className="text-2xl font-bold">Instellingen</h1>
+      <MealSlotsSection />
       <button type="button" onClick={signOut} className="text-sm text-gray-600 underline">
         Uitloggen
       </button>
