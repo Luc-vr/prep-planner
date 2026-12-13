@@ -14,7 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      meal_slots: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          slot: Database["public"]["Enums"]["meal_slot"]
+          time_of_day: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          slot: Database["public"]["Enums"]["meal_slot"]
+          time_of_day: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          slot?: Database["public"]["Enums"]["meal_slot"]
+          time_of_day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +50,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      meal_slot: "breakfast" | "lunch" | "dinner"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +177,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      meal_slot: ["breakfast", "lunch", "dinner"],
+    },
   },
 } as const
