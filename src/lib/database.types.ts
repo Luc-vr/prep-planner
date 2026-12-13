@@ -261,11 +261,64 @@ export type Database = {
         }
         Relationships: []
       }
+      shopping_items: {
+        Row: {
+          amount: number | null
+          batch_id: string | null
+          checked_at: string | null
+          created_at: string
+          id: string
+          ingredient_id: string | null
+          name: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          batch_id?: string | null
+          checked_at?: string | null
+          created_at?: string
+          id?: string
+          ingredient_id?: string | null
+          name?: string | null
+          user_id?: string
+        }
+        Update: {
+          amount?: number | null
+          batch_id?: string | null
+          checked_at?: string | null
+          created_at?: string
+          id?: string
+          ingredient_id?: string | null
+          name?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopping_items_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopping_items_ingredient_id_fkey"
+            columns: ["ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "ingredients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      add_batch_to_shopping_list: {
+        Args: { p_batch_id: string }
+        Returns: undefined
+      }
       cancel_batch: { Args: { p_batch_id: string }; Returns: undefined }
       confirm_batch: {
         Args: { p_batch_id: string; p_dropped: string[]; p_servings: number }
