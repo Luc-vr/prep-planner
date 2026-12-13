@@ -27,50 +27,46 @@ export function LoginScreen() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-sm"
-      >
-        <h1 className="text-2xl font-bold">Prep Planner</h1>
+    <main className="grid min-h-dvh place-items-center p-4">
+      <form onSubmit={handleSubmit} className="board w-full max-w-sm rounded-[3px]">
+        <div className="tape h-3 rounded-t-[3px]" />
+        <div className="space-y-5 px-6 pt-5 pb-6">
+          <h1 className="page-title">Prep Planner</h1>
 
-        <label className="block">
-          <span className="text-sm font-medium text-gray-700">E-mailadres</span>
-          <input
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2"
-          />
-        </label>
+          <label className="label-print flex flex-col gap-1">
+            E-mailadres
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="field"
+            />
+          </label>
 
-        <label className="block">
-          <span className="text-sm font-medium text-gray-700">Wachtwoord</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2"
-          />
-        </label>
+          <label className="label-print flex flex-col gap-1">
+            Wachtwoord
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="field"
+            />
+          </label>
 
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
+          {error && (
+            <p role="alert" className="error-text text-sm">
+              {error}
+            </p>
+          )}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-lg bg-gray-900 px-4 py-2 font-medium text-white disabled:opacity-50"
-        >
-          {submitting ? 'Bezig met inloggen…' : 'Inloggen'}
-        </button>
+          <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+            {submitting ? 'Bezig met inloggen…' : 'Inloggen'}
+          </button>
+        </div>
       </form>
     </main>
   )
