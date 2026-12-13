@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, isISODate, isoWeek, parseISODate, startOfWeek, toISODate, weekDays } from './dates'
+import { addDays, daysBetween, isISODate, isoWeek, parseISODate, startOfWeek, toISODate, weekDays } from './dates'
 
 describe('dates', () => {
   it('converts between Date and ISO date strings in local time', () => {
@@ -51,5 +51,13 @@ describe('dates', () => {
     expect(isoWeek('2026-12-28')).toBe(53)
     expect(isoWeek('2027-01-03')).toBe(53)
     expect(isoWeek('2027-01-04')).toBe(1)
+  })
+})
+
+describe('daysBetween', () => {
+  it('counts whole days, also across a daylight saving change', () => {
+    expect(daysBetween('2026-12-13', '2026-12-13')).toBe(0)
+    expect(daysBetween('2026-12-10', '2026-12-13')).toBe(3)
+    expect(daysBetween('2026-03-27', '2026-03-30')).toBe(3)
   })
 })

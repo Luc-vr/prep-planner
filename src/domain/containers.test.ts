@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  containerAge,
   effectiveStatus,
   groupByCookDate,
   preselectDropped,
@@ -101,5 +102,13 @@ describe('groupByCookDate', () => {
       container({ id: 'lunch13', scheduledDate: '2026-12-13', mealSlot: 'lunch' }),
     ])
     expect(groups[0].containers.map((c) => c.id)).toEqual(['lunch13', 'lunch14', 'dinner14', 'free'])
+  })
+})
+
+describe('containerAge', () => {
+  it('counts days since cooking and is old after the fridge days', () => {
+    expect(containerAge('2026-12-13', '2026-12-13')).toEqual({ days: 0, old: false })
+    expect(containerAge('2026-12-10', '2026-12-13')).toEqual({ days: 3, old: false })
+    expect(containerAge('2026-12-09', '2026-12-13')).toEqual({ days: 4, old: true })
   })
 })

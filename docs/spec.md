@@ -155,7 +155,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 
 ### 5. Prep stock
 
-- **Shows:** for each recipe the number of containers (total, scheduled and free). For each recipe you can expand the containers, with their cooking date and where they are scheduled.
+- **Shows:** for each recipe the number of containers (total, scheduled and free). For each recipe you can expand the containers, with their cooking date, how many days old they are, and where they are scheduled. Containers older than 3 days are marked, also on the collapsed recipe. Until shelf life per recipe exists (V2), this one limit for the fridge applies to every recipe.
 - **Actions:** schedule a free container, open a container and correct the stock manually.
 
 ### 6. Shopping list

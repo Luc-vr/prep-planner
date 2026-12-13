@@ -212,6 +212,7 @@ export const en: Messages = {
     summary: (scheduled, free) => `${scheduled} scheduled · ${free} free`,
     containers: (n) => (n === 1 ? 'container' : 'containers'),
     cooked: (day) => `Cooked ${day}`,
+    age: (days) => (days === 0 ? 'today' : `${count(days, 'day', 'days')} old`),
     freeContainers: 'Free containers',
     removeFree: 'One free container eaten',
     addFree: 'Add one free container',

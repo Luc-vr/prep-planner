@@ -1,4 +1,4 @@
-import { parseISODate } from './dates'
+import { daysBetween, parseISODate } from './dates'
 import { MEAL_SLOTS, type MealSlot } from './mealSlots'
 
 export type ContainerStatus = 'planned' | 'in_stock' | 'eaten' | 'discarded'
@@ -44,6 +44,19 @@ export function effectiveStatus(
     return 'eaten'
   }
   return container.status
+}
+
+/**
+ * How many days a cooked meal keeps in the fridge. One number for every
+ * recipe until recipes get their own shelf life (V2); frozen containers keep
+ * much longer, but the app does not know yet which ones are frozen.
+ */
+export const FRIDGE_DAYS = 3
+
+/** The age of food cooked on `cookDate`: whole days, and whether it is past FRIDGE_DAYS. */
+export function containerAge(cookDate: string, today: string): { days: number; old: boolean } {
+  const days = daysBetween(cookDate, today)
+  return { days, old: days > FRIDGE_DAYS }
 }
 
 export interface PrepStockGroup {

@@ -97,6 +97,7 @@ The steps that only guests see come first, and `AuthGate` switches to guest acco
 - [x] Shopping list: share the unchecked items as text, or copy them
 - [x] Open the recipe from a cooking day, with the amounts for the servings of the batch (`?servings=`)
 - [x] Keep the screen on while cooking from a recipe (Screen Wake Lock API)
+- [x] Prep stock: show how old the containers are, marked after 3 days (`FRIDGE_DAYS`, until shelf life per recipe in V2)
 
 ## Decisions
 

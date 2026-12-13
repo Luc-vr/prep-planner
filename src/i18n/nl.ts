@@ -216,6 +216,7 @@ export const nl = {
     summary: (scheduled: number, free: number) => `${scheduled} ingepland · ${free} vrij`,
     containers: (n: number): string => (n === 1 ? 'bakje' : 'bakjes'),
     cooked: (day: string) => `Gekookt ${day}`,
+    age: (days: number) => (days === 0 ? 'vandaag' : `${count(days, 'dag', 'dagen')} oud`),
     freeContainers: 'Vrije bakjes',
     removeFree: 'Eén vrij bakje opgegeten',
     addFree: 'Eén vrij bakje toevoegen',

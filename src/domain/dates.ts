@@ -46,3 +46,9 @@ export function isoWeek(iso: string): number {
   const days = Math.round((parseISODate(thursday).getTime() - firstOfYear.getTime()) / 86_400_000)
   return Math.floor(days / 7) + 1
 }
+
+/** Whole days from one date to a later one: 0 for the same day. */
+export function daysBetween(from: string, to: string): number {
+  // Math.round absorbs the hour a daylight saving change adds or removes.
+  return Math.round((parseISODate(to).getTime() - parseISODate(from).getTime()) / 86_400_000)
+}
