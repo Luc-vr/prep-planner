@@ -6,10 +6,10 @@ Each step delivers something that works in the app and is committed directly to 
 
 - [x] Vitest, `pnpm check`, vercel.json
 - [x] Supabase client and env variables
-- [ ] Connect the repo to Vercel and set the env variables there *(manual, own account)*
+- [x] Connect the repo to Vercel and set the env variables there *(manual, own account)*
 - [x] Create the Supabase project *(manual, own account)*
 - [x] Supabase CLI: migrations in `supabase/migrations/` and `pnpm db:types` for the `Database` types
-- [ ] Link the CLI to the Supabase project: `pnpm exec supabase login` and `pnpm exec supabase link` *(manual, own account)*
+- [x] Link the CLI to the Supabase project: `pnpm exec supabase login` and `pnpm exec supabase link` *(manual, own account)*
 - [ ] Secure access: one account (Supabase Auth) and RLS on all tables. The spec says "MVP without login", but with a public URL a login is needed to protect your data. See "Open decisions".
 
 ## 1. App skeleton
