@@ -66,7 +66,7 @@ Each step delivers something that works in the app and is committed directly to 
 ## 8. MVP wrap-up
 
 - [x] PWA (installable on phone)
-- [ ] GitHub Action that runs `pnpm check` on every push to `main`
+- [x] GitHub Action that runs `pnpm check` on every push to `main`
 
 ## Decisions
 
