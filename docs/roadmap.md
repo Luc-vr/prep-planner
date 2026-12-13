@@ -16,7 +16,7 @@ Each step delivers something that works in the app and is committed directly to 
 ## 1. App skeleton
 
 - [x] Routing (React Router, declarative mode)
-- [ ] Layout with main navigation: Planner, Recipes, Prep stock, Shopping, plus a settings icon
+- [x] Layout with main navigation: Planner, Recipes, Prep stock, Shopping, plus a settings icon
 - [ ] Decide how data is fetched: custom hooks or TanStack Query (discuss first)
 
 ## 2. Settings: meal slots
