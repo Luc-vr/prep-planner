@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { batchesAwaitingConfirmation, confirmationChange, type Batch } from './batches'
+import { batchesAwaitingConfirmation, confirmationChange, planAgainDate, type Batch } from './batches'
 
 function batch(id: string, cookDate: string, confirmedAt: string | null = null): Batch {
   return { id, recipeId: 'r', recipeName: 'Curry', cookDate, servings: 4, confirmedAt, addedToShoppingList: false }
@@ -37,5 +37,15 @@ describe('confirmationChange', () => {
     expect(() => confirmationChange(4, 0)).toThrow(RangeError)
     expect(() => confirmationChange(4, 2.5)).toThrow(RangeError)
     expect(() => confirmationChange(4, Number.NaN)).toThrow(RangeError)
+  })
+})
+
+describe('planAgainDate', () => {
+  it('suggests a week after the last cooking date', () => {
+    expect(planAgainDate({ cookDate: '2026-12-10' }, '2026-12-13')).toBe('2026-12-17')
+  })
+
+  it('suggests today when a week later has already passed', () => {
+    expect(planAgainDate({ cookDate: '2026-11-01' }, '2026-12-13')).toBe('2026-12-13')
   })
 })

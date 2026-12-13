@@ -14,6 +14,9 @@ interface PlanBatchDialogProps {
   /** The meal slots that are turned on. */
   slots: MealSlot[]
   initialRecipeId?: string
+  /** Starting values, e.g. when planning an earlier batch again. */
+  initialCookDate?: string
+  initialServings?: number
   onClose: () => void
 }
 
@@ -31,7 +34,14 @@ function resize(assignments: Assignment[], length: number, mealSlot: MealSlot): 
 }
 
 /** Plan a batch: recipe, cooking date, servings, and where each serving goes. */
-export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: PlanBatchDialogProps) {
+export function PlanBatchDialog({
+  today,
+  slots,
+  initialRecipeId,
+  initialCookDate,
+  initialServings = 4,
+  onClose,
+}: PlanBatchDialogProps) {
   const { t } = useI18n()
   const { data: recipes = [], isSuccess: recipesLoaded } = useRecipes()
   const active = recipes.filter((recipe) => recipe.archivedAt === null)
@@ -39,9 +49,9 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
   const defaultSlot = slots.at(-1) ?? 'dinner'
 
   const [recipeId, setRecipeId] = useState(initialRecipeId ?? '')
-  const [cookDate, setCookDate] = useState(today)
-  const [servings, setServings] = useState('4')
-  const [assignments, setAssignments] = useState(() => resize([], 4, defaultSlot))
+  const [cookDate, setCookDate] = useState(initialCookDate ?? today)
+  const [servings, setServings] = useState(String(initialServings))
+  const [assignments, setAssignments] = useState(() => resize([], initialServings, defaultSlot))
   const [addToShoppingList, setAddToShoppingList] = useState(true)
 
   // Keeping assignments in step with servings happens in the event handler

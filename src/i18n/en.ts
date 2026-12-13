@@ -173,6 +173,7 @@ export const en: Messages = {
     confirmed: 'confirmed',
     notConfirmed: 'not confirmed yet',
     change: 'Change',
+    planAgain: 'Plan again',
     viewRecipe: (servings) => `Recipe for ${count(servings, 'serving', 'servings')}`,
     addToShoppingList: 'Add to shopping list',
     addedToShoppingList: 'Added to shopping list',

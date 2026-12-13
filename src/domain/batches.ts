@@ -1,3 +1,5 @@
+import { addDays } from './dates'
+
 export interface Batch {
   id: string
   recipeId: string
@@ -15,6 +17,15 @@ export function batchesAwaitingConfirmation(batches: readonly Batch[], today: st
   return batches
     .filter((batch) => batch.confirmedAt === null && batch.cookDate < today)
     .sort((a, b) => a.cookDate.localeCompare(b.cookDate))
+}
+
+/**
+ * The cooking date to suggest when planning a batch again: a week after the
+ * last time, or today if that is already past.
+ */
+export function planAgainDate(batch: Pick<Batch, 'cookDate'>, today: string): string {
+  const weekLater = addDays(batch.cookDate, 7)
+  return weekLater < today ? today : weekLater
 }
 
 /** What confirming a batch does to its containers. */

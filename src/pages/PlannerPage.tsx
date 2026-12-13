@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { batchesAwaitingConfirmation, type Batch } from '../domain/batches'
+import { batchesAwaitingConfirmation, planAgainDate, type Batch } from '../domain/batches'
 import type { Container } from '../domain/containers'
 import { addDays, isISODate, isoWeek, startOfWeek, toISODate } from '../domain/dates'
 import { slotTimesOf } from '../domain/mealSlots'
@@ -23,7 +23,7 @@ import { useNow } from '../ui/useNow'
  * impossible to have two open at once, or a dialog without its data.
  */
 type OpenDialog =
-  | { kind: 'plan'; recipeId?: string }
+  | { kind: 'plan'; recipeId?: string; cookDate?: string; servings?: number }
   | { kind: 'batch'; batch: Batch; startConfirming?: boolean }
   | { kind: 'container'; container: Container }
   | { kind: 'fill'; date: string }
@@ -164,10 +164,30 @@ export function PlannerPage() {
       </div>
 
       {dialog?.kind === 'plan' && (
-        <PlanBatchDialog today={today} slots={slotNames} initialRecipeId={dialog.recipeId} onClose={closeDialog} />
+        <PlanBatchDialog
+          today={today}
+          slots={slotNames}
+          initialRecipeId={dialog.recipeId}
+          initialCookDate={dialog.cookDate}
+          initialServings={dialog.servings}
+          onClose={closeDialog}
+        />
       )}
       {dialog?.kind === 'batch' && (
-        <BatchDialog batch={dialog.batch} startConfirming={dialog.startConfirming} onClose={closeDialog} />
+        <BatchDialog
+          batch={dialog.batch}
+          startConfirming={dialog.startConfirming}
+          // Swapping the dialog state closes this dialog and opens the plan dialog.
+          onPlanAgain={() =>
+            setDialog({
+              kind: 'plan',
+              recipeId: dialog.batch.recipeId,
+              cookDate: planAgainDate(dialog.batch, today),
+              servings: dialog.batch.servings,
+            })
+          }
+          onClose={closeDialog}
+        />
       )}
       {dialog?.kind === 'container' && (
         <ContainerDialog

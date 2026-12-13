@@ -99,6 +99,7 @@ The steps that only guests see come first, and `AuthGate` switches to guest acco
 - [x] Keep the screen on while cooking from a recipe (Screen Wake Lock API)
 - [x] Prep stock: show how old the containers are, marked after 3 days (`FRIDGE_DAYS`, until shelf life per recipe in V2)
 - [x] Empty screens point to the next step: a start note in the planner, a link to a new recipe when planning without recipes, and a link to the planner from an empty prep stock
+- [x] Plan a batch again: same recipe and servings, a week later
 
 ## Decisions
 

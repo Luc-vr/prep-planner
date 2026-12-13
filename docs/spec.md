@@ -180,7 +180,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 ### 8. Plan and edit batch
 
 - **Shows:** recipe, date, number of servings, and for each serving whether it is scheduled (day and meal slot) or stays free.
-- **Actions:** save and add the ingredients to the shopping list, and open the recipe with the amounts for the servings of this batch. For a batch that has not been confirmed yet, also: move, change the number of servings and cancel.
+- **Actions:** save and add the ingredients to the shopping list, open the recipe with the amounts for the servings of this batch, and plan the same recipe and servings again (a week later by default, or today if that has passed). For a batch that has not been confirmed yet, also: move, change the number of servings and cancel.
 
 ### 9. Confirm cooking day
 

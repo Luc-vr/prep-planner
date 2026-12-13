@@ -11,11 +11,13 @@ interface BatchDialogProps {
   batch: Batch
   /** Open straight on the confirm form, e.g. from the reminder. */
   startConfirming?: boolean
+  /** Opens the plan dialog for the same recipe and servings. */
+  onPlanAgain: () => void
   onClose: () => void
 }
 
 /** A cooking day: change, cancel or confirm a batch. */
-export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDialogProps) {
+export function BatchDialog({ batch, startConfirming = false, onPlanAgain, onClose }: BatchDialogProps) {
   const { t, format } = useI18n()
   const isConfirmed = batch.confirmedAt !== null
   const [confirming, setConfirming] = useState(startConfirming && !isConfirmed)
@@ -46,9 +48,14 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
           {isConfirmed ? t.batch.confirmed : t.batch.notConfirmed}
         </p>
         {/* The recipe with the amounts for this batch: what you need on the cooking day. */}
-        <Link to={`/recipes/${batch.recipeId}?servings=${batch.servings}`} className="link-action">
-          {t.batch.viewRecipe(batch.servings)}
-        </Link>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link to={`/recipes/${batch.recipeId}?servings=${batch.servings}`} className="link-action">
+            {t.batch.viewRecipe(batch.servings)}
+          </Link>
+          <button type="button" onClick={onPlanAgain} className="link-action">
+            {t.batch.planAgain}
+          </button>
+        </div>
 
         {confirming ? (
           <ConfirmBatchForm batch={batch} onDone={onClose} />
