@@ -82,7 +82,7 @@ The steps that only guests see come first, and `AuthGate` switches to guest acco
 - [x] Turn on anonymous sign-ins and sign-ups in the Supabase dashboard, and check that anonymous sign-ins work *(manual, own account)*
 - [x] Turn off *Confirm email* in the Supabase dashboard, so adding an email address to a guest account needs no email *(manual, own account)*
 - [x] Check the RLS policies of all tables and of photo storage with an anonymous user (`is_anonymous` in the JWT); guests cannot upload photos
-- [ ] Create account: add email and password to the guest account (`supabase.auth.updateUser`), and check that no confirmation is asked
+- [x] Create account: add email and password to the guest account (`supabase.auth.updateUser`), and check that no confirmation is asked
 - [ ] Settings: *Create account* and *Sign in* for a guest account, *Sign out* only for a normal account
 - [ ] Sign in from a guest account, with a warning that its data on this device is lost
 - [ ] Notice that a guest account only lives on this device, with a button to create an account
