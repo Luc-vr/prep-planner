@@ -51,6 +51,8 @@ export const nl = {
     signingIn: 'Bezig met inloggen…',
     invalidCredentials: 'E-mailadres of wachtwoord klopt niet.',
     signInFailed: 'Inloggen is niet gelukt. Probeer het later opnieuw.',
+    guestFailed: 'Starten zonder account is niet gelukt. Log in, of probeer het opnieuw.',
+    retryGuest: 'Opnieuw proberen zonder account',
   },
   account: {
     title: 'Account',

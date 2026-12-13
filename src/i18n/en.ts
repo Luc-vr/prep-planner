@@ -50,6 +50,8 @@ export const en: Messages = {
     signingIn: 'Signing in…',
     invalidCredentials: 'Email address or password is incorrect.',
     signInFailed: 'Signing in did not work. Please try again later.',
+    guestFailed: 'Starting without an account did not work. Sign in, or try again.',
+    retryGuest: 'Try again without an account',
   },
   account: {
     title: 'Account',

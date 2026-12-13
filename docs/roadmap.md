@@ -86,7 +86,7 @@ The steps that only guests see come first, and `AuthGate` switches to guest acco
 - [x] Settings: *Create account* and *Sign in* for a guest account, *Sign out* only for a normal account
 - [x] Sign in from a guest account, with a warning that its data on this device is lost
 - [x] Notice that a guest account only lives on this device, with a button to create an account
-- [ ] `AuthGate`: sign in anonymously when there is no session, instead of showing the login screen
+- [x] `AuthGate`: sign in anonymously when there is no session, instead of showing the login screen
 - [ ] Cleanup job for unused guest accounts (for example with `pg_cron`)
 
 ## Decisions

@@ -173,7 +173,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 
 - **Shows:** email address and password. Shown instead of the app as long as you are not signed in. After signing in, the app remembers you on that device.
 - **Actions:** sign in. A wrong email address or password gives an error message.
-- **V2:** no longer shown on the first visit, because you start with a guest account. You open it from Settings.
+- **V2:** no longer shown on the first visit, because you start with a guest account. You open it from Settings. Only if starting a guest account fails is it shown instead of the app, with a button to try again without an account.
 
 ## Dialogs
 

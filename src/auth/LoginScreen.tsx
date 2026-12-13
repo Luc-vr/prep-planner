@@ -1,8 +1,18 @@
 import { TapeLogo } from '../brand/TapeLogo'
+import { useI18n } from '../i18n/I18nContext'
 import { SignInForm } from './SignInForm'
 
-/** The sign-in form on a full screen, shown instead of the app when there is no session. */
-export function LoginScreen() {
+interface LoginScreenProps {
+  /** Try again to start without an account, after that failed. */
+  onRetryGuest: () => void
+}
+
+/**
+ * The sign-in form on a full screen. Only shown when starting a guest account
+ * failed, so you can still sign in to an existing account or try again.
+ */
+export function LoginScreen({ onRetryGuest }: LoginScreenProps) {
+  const { t } = useI18n()
   return (
     <main className="grid min-h-dvh place-items-center p-4">
       <div className="board w-full max-w-sm rounded-[3px]">
@@ -14,7 +24,13 @@ export function LoginScreen() {
             <span className="sr-only">Prep </span>
             Planner
           </h1>
+          <p role="alert" className="error-text text-sm">
+            {t.auth.guestFailed}
+          </p>
           <SignInForm />
+          <button type="button" onClick={onRetryGuest} className="link-action">
+            {t.auth.retryGuest}
+          </button>
         </div>
       </div>
     </main>
