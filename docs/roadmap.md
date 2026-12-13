@@ -44,9 +44,9 @@ Each step delivers something that works in the app and is committed directly to 
 
 ## 5. Shopping list
 
-- [ ] Manual items: linked to an ingredient or free text, and added up for the same ingredient
+- [x] Manual items: linked to an ingredient or free text, and added up for the same ingredient
 - [x] Add the ingredients of a batch (× servings)
-- [ ] Check and uncheck; checked-off items removed automatically after a day
+- [x] Check and uncheck; checked-off items removed automatically after a day
 - [x] Cancelling a batch removes that batch's unchecked items
 
 ## 6. Confirm cooking day
