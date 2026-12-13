@@ -57,11 +57,11 @@ Each step delivers something that works in the app and is committed directly to 
 
 ## 7. Prep stock and containers
 
-- [ ] Overview per recipe: total, scheduled and free, expandable with cooking date
-- [ ] Schedule a free container, from both the prep stock and the week view
+- [x] Overview per recipe: total, scheduled and free, expandable with cooking date
+- [x] Schedule a free container, from both the prep stock and the week view
 - [x] Container dialog: move, put back as a free container, discard (also afterwards)
 - [x] Automatically "eaten" after the time of the meal slot
-- [ ] Correct the stock manually
+- [x] Correct the stock manually
 
 ## 8. MVP wrap-up
 
