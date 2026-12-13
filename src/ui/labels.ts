@@ -20,6 +20,9 @@ export const containerStatusLabels: Record<ContainerStatus, string> = {
 }
 
 const dayFormat = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' })
+const weekdayFormat = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' })
+const shortMonthFormat = new Intl.DateTimeFormat('nl-NL', { month: 'short' })
+const monthFormat = new Intl.DateTimeFormat('nl-NL', { month: 'long' })
 const longDayFormat = new Intl.DateTimeFormat('nl-NL', {
   weekday: 'long',
   day: 'numeric',
@@ -39,4 +42,27 @@ export function formatLongDay(iso: string): string {
 /** "ma 14 dec · Lunch", or "Vrij" for a free container. */
 export function formatPlace(date: string | null, mealSlot: MealSlot | null): string {
   return date && mealSlot ? `${formatDay(date)} · ${mealSlotLabels[mealSlot]}` : 'Vrij'
+}
+
+/** "ma" */
+export function formatWeekday(iso: string): string {
+  return weekdayFormat.format(parseISODate(iso))
+}
+
+/** "14–20 dec", or "28 dec – 3 jan" when the week spans two months. */
+export function formatWeekRange(monday: string, sunday: string): string {
+  const start = parseISODate(monday)
+  const end = parseISODate(sunday)
+  if (start.getMonth() === end.getMonth()) {
+    return `${start.getDate()}–${end.getDate()} ${shortMonthFormat.format(end)}`
+  }
+  return `${start.getDate()} ${shortMonthFormat.format(start)} – ${end.getDate()} ${shortMonthFormat.format(end)}`
+}
+
+/** "December", or "December – januari" when the dates span more than one month. */
+export function formatMonths(first: string, last: string): string {
+  const from = monthFormat.format(parseISODate(first))
+  const to = monthFormat.format(parseISODate(last))
+  const text = from === to ? from : `${from} – ${to}`
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }

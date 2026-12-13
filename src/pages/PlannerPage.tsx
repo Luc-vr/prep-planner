@@ -1,17 +1,19 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { batchesAwaitingConfirmation, type Batch } from '../domain/batches'
 import type { Container } from '../domain/containers'
-import { addDays, isISODate, startOfWeek, toISODate } from '../domain/dates'
+import { addDays, isISODate, isoWeek, startOfWeek, toISODate } from '../domain/dates'
 import { slotTimesOf, type MealSlot } from '../domain/mealSlots'
 import { useMealSlotSettings } from '../lib/mealSlots'
 import { useBatchesInRange, useScheduledContainers, useUnconfirmedBatches } from '../lib/planning'
+import { Icon } from '../components/Icon'
 import { BatchDialog } from '../planner/BatchDialog'
+import { ConfirmNote } from '../planner/ConfirmNote'
 import { ContainerDialog } from '../planner/ContainerDialog'
 import { FillSlotDialog } from '../planner/FillSlotDialog'
 import { PlanBatchDialog } from '../planner/PlanBatchDialog'
 import { WeekView } from '../planner/WeekView'
-import { formatDay } from '../ui/labels'
+import { formatMonths, formatWeekRange } from '../ui/labels'
 import { useNow } from '../ui/useNow'
 
 /**
@@ -62,11 +64,11 @@ export function PlannerPage() {
   }
 
   if (settings.isPending || containers.isPending || batches.isPending || unconfirmed.isPending) {
-    return <p>Laden…</p>
+    return <p className="text-print">Laden…</p>
   }
   if (settings.isError || containers.isError || batches.isError || unconfirmed.isError) {
     return (
-      <p role="alert" className="text-red-600">
+      <p role="alert" className="error-text">
         De planning kon niet worden geladen.
       </p>
     )
@@ -78,60 +80,72 @@ export function PlannerPage() {
   const awaiting = batchesAwaitingConfirmation(unconfirmed.data, today)
 
   return (
-    <div className="space-y-4">
-      {awaiting.length > 0 && (
-        <section role="status" className="space-y-1 rounded border-2 border-black p-2">
-          <p className="font-semibold">Bevestig je kookdag</p>
-          {awaiting.map((batch) => (
-            <button
-              key={batch.id}
-              type="button"
-              onClick={() => setDialog({ kind: 'batch', batch, startConfirming: true })}
-              className="block underline"
-            >
-              {batch.recipeName} op {formatDay(batch.cookDate)}
-            </button>
-          ))}
-        </section>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Planner</h1>
-        <button type="button" onClick={() => setDialog({ kind: 'plan' })} className="rounded border px-3 py-1">
+    <div className="space-y-5 lg:space-y-3">
+      <h1 className="sr-only">Planner</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        {/* The month in marker, as written at the top of the board. One week on mobile, three on desktop. */}
+        <p className="mr-3 font-marker text-[2.6rem] leading-none md:text-5xl">
+          <span className="lg:hidden">{formatMonths(monday, addDays(monday, 6))}</span>
+          <span className="hidden lg:inline">{formatMonths(monday, lastDay)}</span>
+        </p>
+        <nav aria-label="Weken" className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Vorige week"
+            onClick={() => goToWeek(addDays(monday, -7))}
+            className="btn btn-icon"
+          >
+            <Icon name="chevron-left" />
+          </button>
+          <button type="button" onClick={() => goToWeek(startOfWeek(today))} className="btn">
+            Deze week
+          </button>
+          <button
+            type="button"
+            aria-label="Volgende week"
+            onClick={() => goToWeek(addDays(monday, 7))}
+            className="btn btn-icon"
+          >
+            <Icon name="chevron-right" />
+          </button>
+        </nav>
+        <button type="button" onClick={() => setDialog({ kind: 'plan' })} className="btn btn-primary">
+          <Icon name="plus" size={16} strokeWidth={3} />
           Bereiding plannen
         </button>
+        {awaiting.length > 0 && (
+          <ConfirmNote
+            batches={awaiting}
+            onConfirm={(batch) => setDialog({ kind: 'batch', batch, startConfirming: true })}
+          />
+        )}
       </div>
 
-      <nav aria-label="Weken" className="flex flex-wrap items-center gap-4">
-        <button type="button" onClick={() => goToWeek(addDays(monday, -7))} className="underline">
-          ← Vorige week
-        </button>
-        <button type="button" onClick={() => goToWeek(startOfWeek(today))} className="underline">
-          Deze week
-        </button>
-        <button type="button" onClick={() => goToWeek(addDays(monday, 7))} className="underline">
-          Volgende week →
-        </button>
-      </nav>
-
-      {/* One week on mobile, three side by side on desktop. */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      {/* One week on mobile, three side by side on desktop, separated by strips of tape. */}
+      <div className="grid gap-x-5 lg:grid-cols-[minmax(0,1fr)_0.75rem_minmax(0,1fr)_0.75rem_minmax(0,1fr)]">
         {mondays.map((weekMonday, index) => (
-          <section key={weekMonday} className={index === 0 ? '' : 'hidden lg:block'}>
-            <h2 className="mb-2 font-semibold">Week van {formatDay(weekMonday)}</h2>
-            <WeekView
-              monday={weekMonday}
-              today={today}
-              now={now}
-              slots={enabledSlots}
-              slotTimes={slotTimes}
-              containers={containers.data}
-              batches={batches.data}
-              onOpenContainer={(container) => setDialog({ kind: 'container', container })}
-              onOpenBatch={(batch) => setDialog({ kind: 'batch', batch })}
-              onFillSlot={(date, mealSlot) => setDialog({ kind: 'fill', date, mealSlot })}
-            />
-          </section>
+          // A Fragment groups the tape and the week without adding an element to the grid.
+          <Fragment key={weekMonday}>
+            {index > 0 && <div aria-hidden="true" className="tape hidden lg:block" />}
+            <section className={index === 0 ? '' : 'hidden lg:block'}>
+              <h2 className="flex items-baseline gap-2.5 border-b-[2.5px] border-ink pb-1 font-marker text-3xl leading-none">
+                Week {isoWeek(weekMonday)}
+                <span className="font-sans text-sm font-bold tracking-[0.06em] text-print uppercase">{formatWeekRange(weekMonday, addDays(weekMonday, 6))}</span>
+              </h2>
+              <WeekView
+                monday={weekMonday}
+                today={today}
+                now={now}
+                slots={enabledSlots}
+                slotTimes={slotTimes}
+                containers={containers.data}
+                batches={batches.data}
+                onOpenContainer={(container) => setDialog({ kind: 'container', container })}
+                onOpenBatch={(batch) => setDialog({ kind: 'batch', batch })}
+                onFillSlot={(date, mealSlot) => setDialog({ kind: 'fill', date, mealSlot })}
+              />
+            </section>
+          </Fragment>
         ))}
       </div>
 

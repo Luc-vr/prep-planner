@@ -34,3 +34,15 @@ export function startOfWeek(iso: string): string {
 export function weekDays(monday: string): string[] {
   return Array.from({ length: 7 }, (_, index) => addDays(monday, index))
 }
+
+/**
+ * The ISO 8601 week number (1–53). Weeks start on Monday, and a week belongs
+ * to the year its Thursday falls in, so 2027-01-01 is in week 53 of 2026.
+ */
+export function isoWeek(iso: string): number {
+  const thursday = addDays(startOfWeek(iso), 3)
+  const firstOfYear = parseISODate(`${thursday.slice(0, 4)}-01-01`)
+  // Math.round absorbs the hour a daylight saving change adds or removes.
+  const days = Math.round((parseISODate(thursday).getTime() - firstOfYear.getTime()) / 86_400_000)
+  return Math.floor(days / 7) + 1
+}

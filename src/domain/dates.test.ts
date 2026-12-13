@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, isISODate, parseISODate, startOfWeek, toISODate, weekDays } from './dates'
+import { addDays, isISODate, isoWeek, parseISODate, startOfWeek, toISODate, weekDays } from './dates'
 
 describe('dates', () => {
   it('converts between Date and ISO date strings in local time', () => {
@@ -37,5 +37,19 @@ describe('dates', () => {
     expect(isISODate('2026-02-28')).toBe(true)
     expect(isISODate('2026-02-30')).toBe(false)
     expect(isISODate('morgen')).toBe(false)
+  })
+
+  it('gives the ISO week number', () => {
+    expect(isoWeek('2026-12-14')).toBe(51)
+    expect(isoWeek('2026-12-20')).toBe(51)
+    expect(isoWeek('2026-03-30')).toBe(14)
+  })
+
+  it('puts weeks around New Year in the year of their Thursday', () => {
+    expect(isoWeek('2025-12-29')).toBe(1)
+    expect(isoWeek('2026-01-01')).toBe(1)
+    expect(isoWeek('2026-12-28')).toBe(53)
+    expect(isoWeek('2027-01-03')).toBe(53)
+    expect(isoWeek('2027-01-04')).toBe(1)
   })
 })
