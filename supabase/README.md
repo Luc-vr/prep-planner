@@ -26,6 +26,12 @@ create policy "Users manage their own rows" on public.example
   with check (user_id = (select auth.uid()));
 
 create index on public.example (user_id);
+
+-- This project does not grant new tables to the API roles automatically.
+-- Without this grant the app gets "permission denied". Never grant to anon.
+grant select, insert, update, delete on table public.example to authenticated;
 ```
+
+A function the app calls with `supabase.rpc()` uses `security invoker` (so RLS applies) and gets `revoke execute ... from public, anon` plus `grant execute ... to authenticated`. See `save_recipe` for an example.
 
 After a migration: `pnpm db:push` and then `pnpm db:types`.
