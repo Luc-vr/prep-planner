@@ -44,7 +44,7 @@ export function AddShoppingItemForm() {
         placeholder="Item toevoegen"
         value={name}
         onChange={(e) => setName(e.target.value)}
-        className="min-w-0 flex-1 rounded border px-2 py-1"
+        className="field min-w-0 flex-1"
       />
       <datalist id="shopping-suggestions">
         {ingredients.map((option) => (
@@ -54,7 +54,7 @@ export function AddShoppingItemForm() {
         ))}
       </datalist>
       {ingredient && (
-        <label className="flex items-center gap-1">
+        <label className="flex items-center gap-1.5 font-semibold text-print">
           <input
             type="number"
             min={0.001}
@@ -63,16 +63,16 @@ export function AddShoppingItemForm() {
             placeholder="Hoeveel"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="w-24 rounded border px-2 py-1"
+            className="field w-24"
           />
           {unitLabels[ingredient.unit]}
         </label>
       )}
-      <button type="submit" disabled={add.isPending} className="rounded border px-3 py-1 disabled:opacity-50">
+      <button type="submit" disabled={add.isPending} className="btn btn-primary">
         Toevoegen
       </button>
       {add.isError && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error-text">
           Toevoegen is niet gelukt.
         </p>
       )}

@@ -20,13 +20,13 @@ export function PlaceFields({ date, mealSlot, slots, onChange, optional = false 
         aria-label="Datum"
         value={date}
         onChange={(e) => onChange(e.target.value, mealSlot)}
-        className="rounded border px-2 py-1"
+        className="field"
       />
       <select
         aria-label="Maaltijdmoment"
         value={mealSlot}
         onChange={(e) => onChange(date, e.target.value as MealSlot)}
-        className="rounded border px-2 py-1"
+        className="field"
       >
         {slots.map((slot) => (
           <option key={slot} value={slot}>

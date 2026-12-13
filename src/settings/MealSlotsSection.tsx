@@ -7,11 +7,11 @@ export function MealSlotsSection() {
 
   return (
     <section className="space-y-2">
-      <h2 className="text-lg font-semibold">Maaltijdmomenten</h2>
+      <h2 className="text-lg font-extrabold tracking-[0.05em] uppercase">Maaltijdmomenten</h2>
       {isPending ? (
-        <p>Laden…</p>
+        <p className="text-print">Laden…</p>
       ) : isError ? (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error-text">
           De maaltijdmomenten konden niet worden geladen.
         </p>
       ) : (

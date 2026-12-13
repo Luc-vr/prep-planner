@@ -8,6 +8,7 @@ import { useIngredients } from '../lib/ingredients'
 import { MAX_PHOTO_BYTES } from '../lib/recipePhotos'
 import { useSaveRecipe } from '../lib/recipes'
 import { unitLabels } from '../ui/labels'
+import { Icon } from '../components/Icon'
 import { RecipePhoto } from './RecipePhoto'
 
 // Form rows keep their input values as strings, exactly as typed. Each row
@@ -119,18 +120,18 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="max-w-3xl space-y-7">
       <div className="flex flex-wrap gap-4">
-        <label className="flex flex-1 flex-col">
+        <label className="label-print flex flex-1 flex-col gap-1">
           Naam
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="rounded border px-2 py-1"
+            className="field"
           />
         </label>
-        <label className="flex w-28 flex-col">
+        <label className="label-print flex w-28 flex-col gap-1">
           Porties
           <input
             type="number"
@@ -139,27 +140,34 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
             step={1}
             value={servings}
             onChange={(e) => setServings(e.target.value)}
-            className="rounded border px-2 py-1"
+            className="field"
           />
         </label>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="font-semibold">Foto</legend>
+        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">Foto</legend>
         {recipe?.photoPath && !photo && !removePhoto && (
-          <RecipePhoto path={recipe.photoPath} alt="" className="h-32 w-32 rounded object-cover" />
+          <RecipePhoto path={recipe.photoPath} alt="" className="size-32 rounded-[2px] object-cover" />
         )}
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          aria-label="Foto kiezen"
-          onChange={(e) => {
-            setPhoto(e.target.files?.[0] ?? null)
-            setRemovePhoto(false)
-          }}
-        />
+        {/* The file input itself is hidden; its label is the button, so the text is Dutch. */}
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="btn has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tape">
+            Foto kiezen
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              onChange={(e) => {
+                setPhoto(e.target.files?.[0] ?? null)
+                setRemovePhoto(false)
+              }}
+            />
+          </label>
+          <span className="text-sm font-medium text-print">{photo ? photo.name : recipe?.photoPath ? 'Geen nieuwe foto gekozen' : 'Geen foto gekozen'}</span>
+        </div>
         {recipe?.photoPath && !photo && (
-          <label className="flex items-center gap-2">
+          <label className="flex min-h-10 items-center gap-2 font-medium">
             <input
               type="checkbox"
               checked={removePhoto}
@@ -171,7 +179,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="font-semibold">Ingrediënten voor {servings || '…'} porties</legend>
+        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">Ingrediënten voor {servings || '…'} porties</legend>
         {/* Suggestions for every ingredient input, via its list attribute. */}
         <datalist id="ingredient-suggestions">
           {knownIngredients.map((ingredient) => (
@@ -193,7 +201,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                 placeholder="Ingrediënt"
                 value={row.name}
                 onChange={(e) => updateIngredient(row.key, { name: e.target.value })}
-                className="min-w-0 flex-1 rounded border px-2 py-1"
+                className="field min-w-0 flex-1 basis-full sm:basis-0"
               />
               <input
                 type="number"
@@ -205,14 +213,14 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                 placeholder="Hoeveelheid"
                 value={row.amount}
                 onChange={(e) => updateIngredient(row.key, { amount: e.target.value })}
-                className="w-28 rounded border px-2 py-1"
+                className="field w-28 min-w-0 flex-1 sm:flex-none"
               />
               <select
                 aria-label="Eenheid"
                 value={existing ? existing.unit : row.unit}
                 disabled={existing !== undefined}
                 onChange={(e) => updateIngredient(row.key, { unit: e.target.value as IngredientUnit })}
-                className="rounded border px-2 py-1 disabled:opacity-50"
+                className="field"
               >
                 {Object.entries(unitLabels).map(([unit, label]) => (
                   <option key={unit} value={unit}>
@@ -225,7 +233,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                 onClick={() => setIngredients((rows) => rows.filter((r) => r.key !== row.key))}
                 // A recipe needs at least one ingredient.
                 disabled={ingredients.length === 1}
-                className="px-2 disabled:opacity-30"
+                className="link-action px-1 text-alert disabled:opacity-30"
               >
                 Verwijder
               </button>
@@ -235,23 +243,24 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
         <button
           type="button"
           onClick={() => setIngredients((rows) => [...rows, newIngredientRow()])}
-          className="underline"
+          className="link-action"
         >
+          <Icon name="plus" size={16} strokeWidth={3} />
           Ingrediënt toevoegen
         </button>
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="font-semibold">Stappen</legend>
+        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">Stappen</legend>
         {steps.map((row, index) => (
           <div key={row.key} className="flex items-start gap-2">
-            <span className="w-6 pt-1 text-right">{index + 1}.</span>
+            <span className="w-6 pt-2 text-right font-extrabold text-print">{index + 1}.</span>
             <textarea
               aria-label={`Stap ${index + 1}`}
               value={row.text}
               onChange={(e) => updateStep(row.key, e.target.value)}
               rows={2}
-              className="min-w-0 flex-1 rounded border px-2 py-1"
+              className="field min-w-0 flex-1"
             />
             <div className="flex flex-col">
               <button
@@ -259,24 +268,24 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                 aria-label={`Stap ${index + 1} omhoog`}
                 onClick={() => setSteps((rows) => moveItem(rows, index, index - 1))}
                 disabled={index === 0}
-                className="px-2 disabled:opacity-30"
+                className="btn btn-icon size-9 min-h-9 border-transparent bg-transparent disabled:opacity-30"
               >
-                ↑
+                <Icon name="arrow-up" size={18} />
               </button>
               <button
                 type="button"
                 aria-label={`Stap ${index + 1} omlaag`}
                 onClick={() => setSteps((rows) => moveItem(rows, index, index + 1))}
                 disabled={index === steps.length - 1}
-                className="px-2 disabled:opacity-30"
+                className="btn btn-icon size-9 min-h-9 border-transparent bg-transparent disabled:opacity-30"
               >
-                ↓
+                <Icon name="arrow-down" size={18} />
               </button>
             </div>
             <button
               type="button"
               onClick={() => setSteps((rows) => rows.filter((r) => r.key !== row.key))}
-              className="px-2"
+              className="link-action px-1 text-alert"
             >
               Verwijder
             </button>
@@ -285,8 +294,9 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
         <button
           type="button"
           onClick={() => setSteps((rows) => [...rows, newStepRow()])}
-          className="underline"
+          className="link-action"
         >
+          <Icon name="plus" size={16} strokeWidth={3} />
           Stap toevoegen
         </button>
       </fieldset>
@@ -295,17 +305,17 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
         <button
           type="submit"
           disabled={save.isPending}
-          className="rounded border px-3 py-1 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {save.isPending ? 'Opslaan…' : 'Opslaan'}
         </button>
         {formError && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error-text">
             {formError}
           </p>
         )}
         {save.isError && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error-text">
             Opslaan is niet gelukt.
           </p>
         )}

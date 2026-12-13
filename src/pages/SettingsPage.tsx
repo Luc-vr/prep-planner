@@ -12,10 +12,10 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="flex flex-col items-start gap-4">
-      <h1 className="text-2xl font-bold">Instellingen</h1>
+    <div className="flex max-w-xl flex-col items-start gap-6">
+      <h1 className="page-title">Instellingen</h1>
       <MealSlotsSection />
-      <button type="button" onClick={signOut} className="text-sm text-gray-600 underline">
+      <button type="button" onClick={signOut} className="link-action">
         Uitloggen
       </button>
     </div>

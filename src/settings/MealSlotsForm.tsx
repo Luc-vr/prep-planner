@@ -31,7 +31,7 @@ export function MealSlotsForm({ initialSettings }: MealSlotsFormProps) {
     <form onSubmit={handleSubmit} className="space-y-3">
       {settings.map((setting) => (
         <div key={setting.slot} className="flex items-center gap-4">
-          <label className="flex w-28 items-center gap-2">
+          <label className="flex min-h-10 w-32 items-center gap-2 text-lg font-semibold">
             <input
               type="checkbox"
               checked={setting.enabled}
@@ -46,7 +46,7 @@ export function MealSlotsForm({ initialSettings }: MealSlotsFormProps) {
             value={setting.timeOfDay}
             disabled={!setting.enabled}
             onChange={(e) => update(setting.slot, { timeOfDay: e.target.value })}
-            className="rounded border px-2 py-1 disabled:opacity-50"
+            className="field"
           />
         </div>
       ))}
@@ -55,13 +55,13 @@ export function MealSlotsForm({ initialSettings }: MealSlotsFormProps) {
         <button
           type="submit"
           disabled={save.isPending}
-          className="rounded border px-3 py-1 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {save.isPending ? 'Opslaan…' : 'Opslaan'}
         </button>
-        {save.isSuccess && <p>Opgeslagen</p>}
+        {save.isSuccess && <p className="font-semibold text-tick">Opgeslagen</p>}
         {save.isError && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error-text">
             Opslaan is niet gelukt.
           </p>
         )}

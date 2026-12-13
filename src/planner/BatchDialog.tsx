@@ -35,7 +35,7 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
   return (
     <Modal title={`Koken: ${batch.recipeName}`} onClose={onClose}>
       <div className="space-y-4">
-        <p>
+        <p className="font-medium text-print">
           {formatLongDay(batch.cookDate)} · {batch.servings} porties ·{' '}
           {isConfirmed ? 'bevestigd' : 'nog niet bevestigd'}
         </p>
@@ -45,17 +45,17 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
         ) : isConfirmed ? null : (
           <>
             <form onSubmit={handleUpdate} className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-col">
+              <label className="label-print flex flex-col gap-1">
                 Kookdag
                 <input
                   type="date"
                   required
                   value={cookDate}
                   onChange={(e) => setCookDate(e.target.value)}
-                  className="rounded border px-2 py-1"
+                  className="field"
                 />
               </label>
-              <label className="flex w-24 flex-col">
+              <label className="label-print flex w-24 flex-col gap-1">
                 Porties
                 <input
                   type="number"
@@ -65,27 +65,27 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
                   step={1}
                   value={servings}
                   onChange={(e) => setServings(e.target.value)}
-                  className="rounded border px-2 py-1"
+                  className="field"
                 />
               </label>
-              <button type="submit" disabled={update.isPending} className="rounded border px-3 py-1">
+              <button type="submit" disabled={update.isPending} className="btn">
                 Wijzigen
               </button>
             </form>
 
-            <div className="flex flex-wrap gap-4">
-              <button type="button" onClick={() => setConfirming(true)} className="underline">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button type="button" onClick={() => setConfirming(true)} className="btn btn-primary">
                 Kookdag bevestigen
               </button>
               <button
                 type="button"
                 onClick={() => addToShopping.mutate(batch.id)}
                 disabled={addToShopping.isPending || addToShopping.isSuccess}
-                className="underline disabled:opacity-50"
+                className="link-action"
               >
                 {addToShopping.isSuccess ? 'Op de boodschappenlijst gezet' : 'Op de boodschappenlijst'}
               </button>
-              <button type="button" onClick={handleCancel} className="text-red-600 underline">
+              <button type="button" onClick={handleCancel} className="link-action text-alert">
                 Annuleren
               </button>
             </div>
@@ -93,7 +93,7 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
         )}
 
         {(update.isError || cancel.isError || addToShopping.isError) && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error-text">
             Dat is niet gelukt.
           </p>
         )}

@@ -20,12 +20,12 @@ export function RecipeActions({ recipe }: RecipeActionsProps) {
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap gap-x-5 border-t-2 border-rule pt-3">
         <button
           type="button"
           onClick={() => setArchived.mutate({ id: recipe.id, archived: !isArchived })}
           disabled={setArchived.isPending}
-          className="underline disabled:opacity-50"
+          className="link-action"
         >
           {isArchived ? 'Terugzetten uit archief' : 'Archiveren'}
         </button>
@@ -33,18 +33,18 @@ export function RecipeActions({ recipe }: RecipeActionsProps) {
           type="button"
           onClick={handleDelete}
           disabled={deleteRecipe.isPending}
-          className="text-red-600 underline disabled:opacity-50"
+          className="link-action text-alert"
         >
           Verwijderen
         </button>
       </div>
       {setArchived.isError && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error-text">
           Archiveren is niet gelukt.
         </p>
       )}
       {deleteRecipe.isError && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error-text">
           {deleteRecipe.error instanceof RecipeInUseError
             ? 'Dit recept is al gepland of gekookt. Je kunt het alleen archiveren.'
             : 'Verwijderen is niet gelukt.'}

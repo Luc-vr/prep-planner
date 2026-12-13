@@ -78,13 +78,13 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
   return (
     <Modal title="Bereiding plannen" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="flex flex-col">
+        <label className="label-print flex flex-col gap-1">
           Recept
           <select
             required
             value={recipeId}
             onChange={(e) => changeRecipe(e.target.value)}
-            className="rounded border px-2 py-1"
+            className="field"
           >
             <option value="">Kies een recept</option>
             {active.map((recipe) => (
@@ -96,17 +96,17 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
         </label>
 
         <div className="flex flex-wrap gap-4">
-          <label className="flex flex-col">
+          <label className="label-print flex flex-col gap-1">
             Kookdag
             <input
               type="date"
               required
               value={cookDate}
               onChange={(e) => setCookDate(e.target.value)}
-              className="rounded border px-2 py-1"
+              className="field"
             />
           </label>
-          <label className="flex w-24 flex-col">
+          <label className="label-print flex w-24 flex-col gap-1">
             Porties
             <input
               type="number"
@@ -116,18 +116,18 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
               step={1}
               value={servings}
               onChange={(e) => changeServings(e.target.value)}
-              className="rounded border px-2 py-1"
+              className="field"
             />
           </label>
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="font-semibold">Porties inplannen</legend>
-          <p className="text-sm text-gray-600">Laat de datum leeg voor een vrij bakje in de voorraad.</p>
+          <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">Porties inplannen</legend>
+          <p className="text-sm text-print">Laat de datum leeg voor een vrij bakje in de voorraad.</p>
           {assignments.map((item, index) => (
             // The rows only change at the end, so the index is a stable key here.
             <div key={index} className="flex flex-wrap items-center gap-2">
-              <span className="w-16">Portie {index + 1}</span>
+              <span className="label-print w-16">Portie {index + 1}</span>
               <PlaceFields
                 optional
                 date={item.date}
@@ -139,7 +139,7 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
           ))}
         </fieldset>
 
-        <label className="flex items-center gap-2">
+        <label className="flex min-h-10 items-center gap-2 font-medium">
           <input
             type="checkbox"
             checked={addToShoppingList}
@@ -149,11 +149,11 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
         </label>
 
         <div className="flex items-center gap-4">
-          <button type="submit" disabled={plan.isPending} className="rounded border px-3 py-1 disabled:opacity-50">
+          <button type="submit" disabled={plan.isPending} className="btn btn-primary">
             {plan.isPending ? 'Plannen…' : 'Plannen'}
           </button>
           {plan.isError && (
-            <p role="alert" className="text-red-600">
+            <p role="alert" className="error-text">
               Plannen is niet gelukt.
             </p>
           )}

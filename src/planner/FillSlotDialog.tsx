@@ -25,11 +25,11 @@ export function FillSlotDialog({ date, mealSlot, slotTimes, now, onClose }: Fill
   return (
     <Modal title={`${formatDay(date)} · ${mealSlotLabels[mealSlot]}`} onClose={onClose}>
       {isPending ? (
-        <p>Laden…</p>
+        <p className="text-print">Laden…</p>
       ) : free.length === 0 ? (
-        <p>Er zijn geen vrije bakjes. Plan een bereiding om bakjes te maken.</p>
+        <p className="text-print">Er zijn geen vrije bakjes. Plan een bereiding om bakjes te maken.</p>
       ) : (
-        <ul className="space-y-1">
+        <ul className="divide-y-2 divide-rule">
           {free.map((container) => (
             <li key={container.id}>
               <button
@@ -41,17 +41,20 @@ export function FillSlotDialog({ date, mealSlot, slotTimes, now, onClose }: Fill
                     { onSuccess: onClose },
                   )
                 }
-                className="text-left underline"
+                className="flex min-h-11 w-full items-baseline gap-3 py-1 text-left decoration-tape decoration-2 underline-offset-4 hover:underline disabled:opacity-50"
               >
-                {container.recipeName} · gekookt {formatDay(container.cookDate)}
-                {!container.batchConfirmed && ' (nog niet bevestigd)'}
+                <span className="font-marker text-[1.35rem] leading-tight">{container.recipeName}</span>
+                <span className="label-print">
+                  gekookt {formatDay(container.cookDate)}
+                  {!container.batchConfirmed && ' · nog niet bevestigd'}
+                </span>
               </button>
             </li>
           ))}
         </ul>
       )}
       {change.isError && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error-text">
           Inplannen is niet gelukt.
         </p>
       )}

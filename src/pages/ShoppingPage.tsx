@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { formatQuantity } from '../domain/portions'
 import { groupShoppingItems } from '../domain/shopping'
 import { useDeleteShoppingItems, useSetChecked, useShoppingItems } from '../lib/shopping'
@@ -11,45 +12,51 @@ export function ShoppingPage() {
   const lines = groupShoppingItems(items ?? [])
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Boodschappen</h1>
+    <div className="max-w-2xl space-y-5">
+      <h1 className="page-title">Boodschappen</h1>
       <AddShoppingItemForm />
 
       {isPending ? (
-        <p>Laden…</p>
+        <p className="text-print">Laden…</p>
       ) : isError ? (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error-text">
           De boodschappenlijst kon niet worden geladen.
         </p>
       ) : lines.length === 0 ? (
-        <p>De boodschappenlijst is leeg.</p>
+        <p className="text-print">De boodschappenlijst is leeg.</p>
       ) : (
-        <ul className="space-y-1">
+        <ul className="border-t-[2.5px] border-ink">
           {lines.map((line) => (
-            <li key={line.key} className="flex items-center gap-2">
-              <label className={`flex flex-1 items-center gap-2 ${line.checked ? 'text-gray-400 line-through' : ''}`}>
+            <li key={line.key} className="flex items-center gap-2 border-b-2 border-rule">
+              <label
+                // Checked off: half-wiped and struck through, like marker on a whiteboard.
+                className={`flex min-h-12 flex-1 cursor-pointer items-baseline gap-3 py-1.5 ${line.checked ? 'text-wiped line-through' : ''}`}
+              >
                 <input
                   type="checkbox"
                   checked={line.checked}
                   onChange={(e) => setChecked.mutate({ ids: line.itemIds, checked: e.target.checked })}
+                  className="shrink-0 self-center"
                 />
-                {line.amount !== null && line.unit && <span>{formatQuantity(line.amount, line.unit)}</span>}
-                {line.label}
+                {line.amount !== null && line.unit && (
+                  <span className="text-lg font-bold">{formatQuantity(line.amount, line.unit)}</span>
+                )}
+                <span className="font-marker text-[1.4rem] leading-tight">{line.label}</span>
               </label>
               <button
                 type="button"
                 aria-label={`${line.label} verwijderen`}
                 onClick={() => remove.mutate(line.itemIds)}
-                className="px-2 text-gray-500"
+                className="btn btn-icon shrink-0 border-transparent bg-transparent text-print"
               >
-                ✕
+                <Icon name="close" size={18} />
               </button>
             </li>
           ))}
         </ul>
       )}
       {(setChecked.isError || remove.isError) && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="error-text">
           Dat is niet gelukt.
         </p>
       )}

@@ -19,7 +19,7 @@ export function ConfirmBatchForm({ batch, onDone }: ConfirmBatchFormProps) {
   const [servings, setServings] = useState(String(batch.servings))
   const [droppedIds, setDroppedIds] = useState<string[]>([])
 
-  if (isPending || !containers) return <p>Laden…</p>
+  if (isPending || !containers) return <p className="text-print">Laden…</p>
 
   const actual = Number(servings)
   const dropCount = Math.max(0, containers.length - actual)
@@ -46,7 +46,7 @@ export function ConfirmBatchForm({ batch, onDone }: ConfirmBatchFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <label className="flex w-40 flex-col">
+      <label className="label-print flex w-40 flex-col gap-1">
         Gemaakte porties
         <input
           type="number"
@@ -55,17 +55,17 @@ export function ConfirmBatchForm({ batch, onDone }: ConfirmBatchFormProps) {
           step={1}
           value={servings}
           onChange={(e) => changeServings(e.target.value)}
-          className="rounded border px-2 py-1"
+          className="field"
         />
       </label>
 
       {dropCount > 0 && (
         <fieldset className="space-y-1">
-          <legend className="font-semibold">
+          <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">
             Kies {dropCount} {dropCount === 1 ? 'bakje' : 'bakjes'} die vervallen
           </legend>
           {containers.map((container) => (
-            <label key={container.id} className="flex items-center gap-2">
+            <label key={container.id} className="flex min-h-9 items-center gap-2 font-medium">
               <input
                 type="checkbox"
                 checked={droppedIds.includes(container.id)}
@@ -81,13 +81,13 @@ export function ConfirmBatchForm({ batch, onDone }: ConfirmBatchFormProps) {
         <button
           type="submit"
           disabled={confirm.isPending || wrongCount}
-          className="rounded border px-3 py-1 disabled:opacity-50"
+          className="btn btn-primary"
         >
           Kookdag bevestigen
         </button>
-        {wrongCount && <p>Je hebt {droppedIds.length} van de {dropCount} bakjes gekozen.</p>}
+        {wrongCount && <p className="text-print">Je hebt {droppedIds.length} van de {dropCount} bakjes gekozen.</p>}
         {confirm.isError && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error-text">
             Bevestigen is niet gelukt.
           </p>
         )}

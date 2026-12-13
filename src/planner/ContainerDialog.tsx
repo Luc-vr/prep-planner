@@ -29,7 +29,7 @@ export function ContainerDialog({ container, slots, slotTimes, now, onClose }: C
   return (
     <Modal title={container.recipeName} onClose={onClose}>
       <div className="space-y-4">
-        <p>
+        <p className="font-medium text-print">
           Gekookt op {formatDay(container.cookDate)} · {formatPlace(container.scheduledDate, container.mealSlot)} ·{' '}
           {containerStatusLabels[status]}
         </p>
@@ -45,18 +45,18 @@ export function ContainerDialog({ container, slots, slotTimes, now, onClose }: C
                 setMealSlot(newSlot)
               }}
             />
-            <button type="submit" disabled={change.isPending} className="rounded border px-3 py-1">
+            <button type="submit" disabled={change.isPending} className="btn btn-primary">
               {container.scheduledDate ? 'Verplaatsen' : 'Inplannen'}
             </button>
           </form>
         )}
 
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap items-center gap-x-5">
           {container.scheduledDate && status !== 'discarded' && (
             <button
               type="button"
               onClick={() => change.mutate({ kind: 'unschedule', id: container.id }, { onSuccess: onClose })}
-              className="underline"
+              className="link-action"
             >
               Terug naar voorraad (vrij)
             </button>
@@ -66,7 +66,7 @@ export function ContainerDialog({ container, slots, slotTimes, now, onClose }: C
             <button
               type="button"
               onClick={() => change.mutate({ kind: 'discard', id: container.id }, { onSuccess: onClose })}
-              className="text-red-600 underline"
+              className="link-action text-alert"
             >
               Weggooien
             </button>
@@ -74,7 +74,7 @@ export function ContainerDialog({ container, slots, slotTimes, now, onClose }: C
         </div>
 
         {change.isError && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="error-text">
             Dat is niet gelukt.
           </p>
         )}
