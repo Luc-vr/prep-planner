@@ -48,6 +48,22 @@ export function groupShoppingItems(items: readonly ShoppingItem[]): ShoppingLine
   )
 }
 
+/**
+ * The unchecked lines as plain text, one "- 500 g Rice" per line, to share or
+ * copy. Formatting the amount is passed in, because it depends on the language.
+ */
+export function shoppingListText(
+  lines: readonly ShoppingLine[],
+  quantity: (amount: number, unit: IngredientUnit) => string,
+): string {
+  return lines
+    .filter((line) => !line.checked)
+    .map((line) =>
+      line.amount !== null && line.unit ? `- ${quantity(line.amount, line.unit)} ${line.label}` : `- ${line.label}`,
+    )
+    .join('\n')
+}
+
 const dayInMs = 24 * 60 * 60 * 1000
 
 /** Items checked off before this moment are removed from the list. */

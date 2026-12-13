@@ -3,6 +3,7 @@ import { groupShoppingItems } from '../domain/shopping'
 import { useI18n } from '../i18n/I18nContext'
 import { useDeleteShoppingItems, useSetChecked, useShoppingItems } from '../lib/shopping'
 import { AddShoppingItemForm } from '../shopping/AddShoppingItemForm'
+import { ShareShoppingListButton } from '../shopping/ShareShoppingListButton'
 
 export function ShoppingPage() {
   const { t, format } = useI18n()
@@ -16,7 +17,10 @@ export function ShoppingPage() {
 
   return (
     <div className="max-w-2xl space-y-5">
-      <h1 className="page-title">{t.shopping.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="page-title">{t.shopping.title}</h1>
+        {lines.some((line) => !line.checked) && <ShareShoppingListButton lines={lines} />}
+      </div>
       <AddShoppingItemForm />
 
       {isPending ? (

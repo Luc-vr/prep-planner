@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkedOffCutoff, groupShoppingItems, type ShoppingItem } from './shopping'
+import { checkedOffCutoff, groupShoppingItems, shoppingListText, type ShoppingItem } from './shopping'
 
 const rice = { id: 'rice', name: 'Rijst', unit: 'g' as const }
 
@@ -48,5 +48,22 @@ describe('groupShoppingItems', () => {
 describe('checkedOffCutoff', () => {
   it('is one day before now', () => {
     expect(checkedOffCutoff(new Date('2026-12-13T12:00:00Z')).toISOString()).toBe('2026-12-12T12:00:00.000Z')
+  })
+})
+
+describe('shoppingListText', () => {
+  it('lists the unchecked lines with their amounts, one per line', () => {
+    const lines = groupShoppingItems([
+      item({ id: '1', ingredient: rice, amount: 350 }),
+      item({ id: '2', name: 'Toiletpapier' }),
+      item({ id: '3', name: 'Melk', checkedAt: '2026-12-13T10:00:00Z' }),
+    ])
+    const text = shoppingListText(lines, (amount, unit) => `${amount} ${unit}`)
+    expect(text).toBe('- 350 g Rijst\n- Toiletpapier')
+  })
+
+  it('is empty when everything is checked off', () => {
+    const lines = groupShoppingItems([item({ id: '1', name: 'Melk', checkedAt: '2026-12-13T10:00:00Z' })])
+    expect(shoppingListText(lines, () => '')).toBe('')
   })
 })

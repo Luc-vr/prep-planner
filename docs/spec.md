@@ -161,7 +161,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 ### 6. Shopping list
 
 - **Shows:** all items, with ingredients added up and shown with their unit. Checked-off items are shown struck through until they disappear after a day.
-- **Actions:** add an item with suggestions from the ingredient list, check and uncheck items, delete an item, and clear all checked-off items at once.
+- **Actions:** add an item with suggestions from the ingredient list, check and uncheck items, delete an item, clear all checked-off items at once, and share the unchecked items as text (copied where the device cannot share).
 
 ### 7. Settings
 

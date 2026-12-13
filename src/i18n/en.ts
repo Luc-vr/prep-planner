@@ -227,6 +227,8 @@ export const en: Messages = {
     add: 'Add',
     addFailed: 'Adding did not work.',
     clearChecked: 'Clear checked-off items',
+    share: 'Share',
+    copied: 'Copied',
   },
   settings: {
     title: 'Settings',

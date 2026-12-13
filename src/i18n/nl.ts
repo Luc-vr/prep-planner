@@ -231,6 +231,8 @@ export const nl = {
     add: 'Toevoegen',
     addFailed: 'Toevoegen is niet gelukt.',
     clearChecked: 'Afgevinkte items wissen',
+    share: 'Delen',
+    copied: 'Gekopieerd',
   },
   settings: {
     title: 'Instellingen',
