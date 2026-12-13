@@ -26,7 +26,7 @@ Each step delivers something that works in the app and is committed directly to 
 ## 3. Ingredients and recipes
 
 - [x] Data model: `ingredients`, `recipes`, `recipe_ingredients` (amount per serving) and `recipe_steps` (order)
-- [ ] Domain: convert servings and display pieces rounded (e.g. ¼ onion)
+- [x] Domain: convert servings and display pieces rounded (e.g. ¼ onion)
 - [ ] Create and edit recipe: form, ingredient suggestions, new ingredient on the spot, reorder steps
 - [ ] Photo upload to Supabase Storage
 - [ ] Recipe list (search, archived shown separately) and recipe detail

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toPerServing } from './portions'
+import { formatAmount, forServings, toPerServing } from './portions'
 
 describe('toPerServing', () => {
   it('divides the amount by the number of servings', () => {
@@ -13,5 +13,49 @@ describe('toPerServing', () => {
   it('rejects zero or negative servings', () => {
     expect(() => toPerServing(100, 0)).toThrow(RangeError)
     expect(() => toPerServing(100, -2)).toThrow(RangeError)
+  })
+})
+
+describe('forServings', () => {
+  it('multiplies the amount per serving by the number of servings', () => {
+    expect(forServings(125, 4)).toBe(500)
+    expect(forServings(0.25, 6)).toBe(1.5)
+  })
+
+  it('rejects zero or negative servings', () => {
+    expect(() => forServings(100, 0)).toThrow(RangeError)
+    expect(() => forServings(100, -1)).toThrow(RangeError)
+  })
+})
+
+describe('formatAmount', () => {
+  it('shows pieces in quarters', () => {
+    expect(formatAmount(0.25, 'piece')).toBe('¼')
+    expect(formatAmount(0.5, 'piece')).toBe('½')
+    expect(formatAmount(1, 'piece')).toBe('1')
+    expect(formatAmount(1.75, 'piece')).toBe('1¾')
+  })
+
+  it('rounds pieces to the nearest quarter', () => {
+    expect(formatAmount(1 / 3, 'piece')).toBe('¼')
+    expect(formatAmount(2.4, 'piece')).toBe('2½')
+  })
+
+  it('shows at least a quarter piece', () => {
+    expect(formatAmount(0.05, 'piece')).toBe('¼')
+  })
+
+  it('rounds grams and millilitres to whole numbers', () => {
+    expect(formatAmount(166.666, 'g')).toBe('167')
+    expect(formatAmount(1250, 'ml')).toBe('1.250')
+  })
+
+  it('keeps one decimal below 10, with a Dutch decimal comma', () => {
+    expect(formatAmount(2.5, 'g')).toBe('2,5')
+    expect(formatAmount(7.04, 'ml')).toBe('7')
+  })
+
+  it('hides float noise from converting back and forth', () => {
+    expect(formatAmount(forServings(toPerServing(500, 3), 3), 'g')).toBe('500')
   })
 })
