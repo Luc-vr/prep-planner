@@ -22,7 +22,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 
 - A recipe has a name (required), a photo (optional), at least one ingredient and zero or more steps.
 - Steps are in a fixed order that you can change.
-- You enter a recipe for a number of servings of your choice. The app converts the amounts to 1 serving and stores them that way. Amounts in pieces are only rounded for display, for example ¼ onion.
+- You enter a recipe for a number of servings of your choice. The app converts the amounts to 1 serving and stores them that way. It also remembers the number of servings you entered, so editing shows your own amounts again. Amounts in pieces are only rounded for display, for example ¼ onion.
 - Ingredients come from a fixed ingredient list. Each ingredient has a name and one fixed unit: g, ml or piece (default g). While entering, you get suggestions from that list, and you create a new ingredient on the spot. That unit applies everywhere: in recipes, stock and the shopping list.
 - You can edit a recipe. Changes only apply to batches that have not been confirmed yet. A recipe with batches or containers cannot be deleted, only archived.
 
@@ -100,7 +100,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 1. **Changing and deleting recipes.** Changes only apply to batches that have not been confirmed yet. A recipe with batches or containers can only be archived.
 1. **Eaten.** A scheduled container is automatically marked as eaten after the time of its meal slot.
 1. **Containers per meal slot.** Multiple containers possible, one by default.
-1. **Entering recipes.** You enter a recipe for a number of servings of your choice. It is stored per serving. Pieces are only rounded for display.
+1. **Entering recipes.** You enter a recipe for a number of servings of your choice. It is stored per serving, together with the number of servings you entered it for. Pieces are only rounded for display.
 1. **Shopping list.** Manual items are linked to an ingredient if the name matches, otherwise they are free text. Checked-off items disappear after a day.
 1. **Confirming fewer servings.** You choose which containers are dropped. The most recently scheduled ones are preselected.
 1. **Meal time passed before confirmation.** The container stays in place until you confirm the cooking day, and is then immediately marked as eaten.

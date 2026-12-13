@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      ingredients: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          unit: Database["public"]["Enums"]["ingredient_unit"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          unit?: Database["public"]["Enums"]["ingredient_unit"]
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          unit?: Database["public"]["Enums"]["ingredient_unit"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       meal_slots: {
         Row: {
           created_at: string
@@ -42,6 +67,119 @@ export type Database = {
         }
         Relationships: []
       }
+      recipe_ingredients: {
+        Row: {
+          amount_per_serving: number
+          created_at: string
+          id: string
+          ingredient_id: string
+          position: number
+          recipe_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_per_serving: number
+          created_at?: string
+          id?: string
+          ingredient_id: string
+          position: number
+          recipe_id: string
+          user_id?: string
+        }
+        Update: {
+          amount_per_serving?: number
+          created_at?: string
+          id?: string
+          ingredient_id?: string
+          position?: number
+          recipe_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_ingredient_id_fkey"
+            columns: ["ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "ingredients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_steps: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          recipe_id: string
+          text: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          position: number
+          recipe_id: string
+          text: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          recipe_id?: string
+          text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_steps_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          name: string
+          photo_path: string | null
+          servings: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          photo_path?: string | null
+          servings: number
+          user_id?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          photo_path?: string | null
+          servings?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -50,6 +188,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      ingredient_unit: "g" | "ml" | "piece"
       meal_slot: "breakfast" | "lunch" | "dinner"
     }
     CompositeTypes: {
@@ -178,6 +317,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ingredient_unit: ["g", "ml", "piece"],
       meal_slot: ["breakfast", "lunch", "dinner"],
     },
   },
