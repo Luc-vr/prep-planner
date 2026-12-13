@@ -1,6 +1,23 @@
 import { findIngredientByName, type IngredientUnit } from './ingredients'
 import { toPerServing } from './portions'
 
+/** A recipe as shown in the recipe list. */
+export interface RecipeSummary {
+  id: string
+  name: string
+  /** ISO timestamp, or null for an active recipe. */
+  archivedAt: string | null
+}
+
+/**
+ * Keeps the recipes whose name contains the search text, ignoring case and
+ * surrounding spaces. An empty search keeps everything.
+ */
+export function searchRecipes<T extends { name: string }>(recipes: readonly T[], search: string): T[] {
+  const needle = search.trim().toLowerCase()
+  return recipes.filter((recipe) => recipe.name.toLowerCase().includes(needle))
+}
+
 /** What the recipe form holds: amounts are for `servings` servings. */
 export interface RecipeFormValues {
   name: string

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { findDuplicateIngredientName, toRecipeInput, type RecipeFormValues } from './recipes'
+import {
+  findDuplicateIngredientName,
+  searchRecipes,
+  toRecipeInput,
+  type RecipeFormValues,
+} from './recipes'
 
 const values: RecipeFormValues = {
   name: '  Curry ',
@@ -34,6 +39,23 @@ describe('toRecipeInput', () => {
 
   it('drops empty steps and trims the others', () => {
     expect(toRecipeInput(values, []).steps).toEqual(['Kook de rijst', 'Snijd de ui'])
+  })
+})
+
+describe('searchRecipes', () => {
+  const recipes = [{ name: 'Kip curry' }, { name: 'Chili con carne' }, { name: 'Overnight oats' }]
+
+  it('keeps everything for an empty search', () => {
+    expect(searchRecipes(recipes, '  ')).toEqual(recipes)
+  })
+
+  it('matches part of the name, ignoring case and spaces', () => {
+    expect(searchRecipes(recipes, ' CUR ')).toEqual([{ name: 'Kip curry' }])
+    expect(searchRecipes(recipes, 'c')).toHaveLength(2)
+  })
+
+  it('returns nothing when no name matches', () => {
+    expect(searchRecipes(recipes, 'lasagne')).toEqual([])
   })
 })
 
