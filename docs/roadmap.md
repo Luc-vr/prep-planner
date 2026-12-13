@@ -77,8 +77,8 @@ Each step delivers something that works in the app and is committed directly to 
 
 ## 10. Use without an account (V2)
 
-- [ ] Turn on anonymous sign-ins in the Supabase dashboard and check that they work while sign-ups are turned off *(manual, own account)*
-- [ ] Turn off *Confirm email* in the Supabase dashboard, so adding an email address to a guest account needs no email *(manual, own account)*
+- [x] Turn on anonymous sign-ins and sign-ups in the Supabase dashboard, and check that anonymous sign-ins work *(manual, own account)*
+- [x] Turn off *Confirm email* in the Supabase dashboard, so adding an email address to a guest account needs no email *(manual, own account)*
 - [ ] `AuthGate`: sign in anonymously when there is no session, instead of showing the login screen
 - [ ] Check the RLS policies of all tables and of photo storage with an anonymous user (`is_anonymous` in the JWT)
 - [ ] Notice that a guest account only lives on this device, with a button to create an account
@@ -96,3 +96,4 @@ Each step delivers something that works in the app and is committed directly to 
 - **Confirming fewer servings.** Free containers are preselected first (dropping them changes no plan), then the most recently scheduled ones.
 - **Guest accounts instead of a localStorage fallback.** A localStorage version would need a second implementation of everything in `src/lib/`, would not fit recipe photos, and would need a migration with new ids when someone creates an account. An anonymous Supabase user has a real `auth.uid()`, so the `user_id` defaults, RLS and all queries keep working, and adding an email address keeps the same user.
 - **No mail server and no CAPTCHA.** The app is for a handful of people. The built-in Supabase mail only reaches members of the project team, so the app sends no emails at all: *Confirm email* is off and the owner resets forgotten passwords in the dashboard. Against abuse, the default rate limit on anonymous sign-ins is enough; a CAPTCHA can be added if it is ever needed.
+- **Sign-ups are on.** Supabase treats an anonymous sign-in as a sign-up, so with sign-ups off it fails with `signup_disabled`. With sign-ups on, anyone with the publishable key can also create an email account through the API, even though the app has no sign-up screen. That adds no new risk: anonymous sign-ins already give anyone an empty account of their own, and RLS keeps every account to its own rows.
