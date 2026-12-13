@@ -1,5 +1,5 @@
 /** Matches the ingredient_unit enum in the database. */
-export type IngredientUnit = 'g' | 'ml' | 'piece'
+export type IngredientUnit = 'g' | 'ml' | 'piece' | 'tbsp' | 'tsp'
 
 export interface Ingredient {
   id: string

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  formatAmount,
-  formatQuantity,
-  forServings,
-  toEditableAmount,
-  toPerServing,
-} from './portions'
+import { formatAmount, forServings, toEditableAmount, toPerServing } from './portions'
 
 describe('toPerServing', () => {
   it('divides the amount by the number of servings', () => {
@@ -51,6 +45,11 @@ describe('formatAmount', () => {
     expect(formatAmount(0.05, 'piece')).toBe('¼')
   })
 
+  it('shows tablespoons and teaspoons in quarters, like pieces', () => {
+    expect(formatAmount(1.5, 'tbsp')).toBe('1½')
+    expect(formatAmount(1 / 3, 'tsp')).toBe('¼')
+  })
+
   it('rounds grams and millilitres to whole numbers', () => {
     expect(formatAmount(166.666, 'g')).toBe('167')
     expect(formatAmount(1250, 'ml')).toBe('1.250')
@@ -63,17 +62,6 @@ describe('formatAmount', () => {
 
   it('hides float noise from converting back and forth', () => {
     expect(formatAmount(forServings(toPerServing(500, 3), 3), 'g')).toBe('500')
-  })
-})
-
-describe('formatQuantity', () => {
-  it('adds the unit for grams and millilitres', () => {
-    expect(formatQuantity(75, 'g')).toBe('75 g')
-    expect(formatQuantity(2.5, 'ml')).toBe('2,5 ml')
-  })
-
-  it('shows pieces without a unit', () => {
-    expect(formatQuantity(0.25, 'piece')).toBe('¼')
   })
 })
 

@@ -32,26 +32,24 @@ export function toEditableAmount(amountPerServing: number, servings: number): nu
 
 const quarterGlyphs = ['', '¼', '½', '¾']
 
+/** Units you count rather than weigh: shown in quarters, like ¼ onion or ½ tsp. */
+const countedUnits: ReadonlySet<IngredientUnit> = new Set(['piece', 'tbsp', 'tsp'])
+
 const decimalFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
 const wholeFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 })
 
 /**
  * Formats an amount for display, without the unit. Only display is rounded;
  * stored amounts stay exact.
- * - Pieces are rounded to the nearest quarter ("¼", "1½"), with ¼ as the minimum.
+ * - Pieces, tablespoons and teaspoons are rounded to the nearest quarter
+ *   ("¼", "1½"), with ¼ as the minimum.
  * - Grams and millilitres are whole numbers, with one decimal below 10 ("2,5").
  */
 export function formatAmount(amount: number, unit: IngredientUnit): string {
-  if (unit === 'piece') {
+  if (countedUnits.has(unit)) {
     const quarters = Math.max(1, Math.round(amount * 4))
     const whole = Math.floor(quarters / 4)
     return `${whole > 0 ? whole : ''}${quarterGlyphs[quarters % 4]}`
   }
   return amount < 10 ? decimalFormat.format(amount) : wholeFormat.format(amount)
-}
-
-/** Formats an amount with its unit: "75 g", "250 ml", or just "¼" for pieces. */
-export function formatQuantity(amount: number, unit: IngredientUnit): string {
-  const formatted = formatAmount(amount, unit)
-  return unit === 'piece' ? formatted : `${formatted} ${unit}`
 }

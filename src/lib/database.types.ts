@@ -350,7 +350,7 @@ export type Database = {
     }
     Enums: {
       container_status: "planned" | "in_stock" | "eaten" | "discarded"
-      ingredient_unit: "g" | "ml" | "piece"
+      ingredient_unit: "g" | "ml" | "piece" | "tbsp" | "tsp"
       meal_slot: "breakfast" | "lunch" | "dinner"
     }
     CompositeTypes: {
@@ -480,7 +480,7 @@ export const Constants = {
   public: {
     Enums: {
       container_status: ["planned", "in_stock", "eaten", "discarded"],
-      ingredient_unit: ["g", "ml", "piece"],
+      ingredient_unit: ["g", "ml", "piece", "tbsp", "tsp"],
       meal_slot: ["breakfast", "lunch", "dinner"],
     },
   },

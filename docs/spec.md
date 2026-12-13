@@ -7,7 +7,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 | **Term** | **Dutch (UI)** | **Meaning** |
 |---|---|---|
 | Recipe | Recept | Name, photo, ingredients (per serving) and preparation steps |
-| Ingredient | Ingrediënt | An item from the fixed ingredient list: a name and a fixed unit (g, ml or piece). A recipe lists the amount per serving for each ingredient |
+| Ingredient | Ingrediënt | An item from the fixed ingredient list: a name and a fixed unit (g, ml, piece, tablespoon or teaspoon). A recipe lists the amount per serving for each ingredient |
 | Batch | Bereiding | A cooking session: a recipe × a number of servings on a date |
 | Container | Bakje | One serving from a batch, with a status: planned, in stock, eaten or discarded. It is either scheduled (linked to a day and meal slot) or free |
 | Meal slot | Maaltijdmoment | Breakfast, lunch or dinner, each with a time. You choose which ones you use and at what time |
@@ -22,8 +22,8 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 
 - A recipe has a name (required), a photo (optional), at least one ingredient and zero or more steps.
 - Steps are in a fixed order that you can change.
-- You enter a recipe for a number of servings of your choice. The app converts the amounts to 1 serving and stores them that way. It also remembers the number of servings you entered, so editing shows your own amounts again. Amounts in pieces are only rounded for display, for example ¼ onion.
-- Ingredients come from a fixed ingredient list. Each ingredient has a name and one fixed unit: g, ml or piece (default g). While entering, you get suggestions from that list, and you create a new ingredient on the spot. That unit applies everywhere: in recipes, stock and the shopping list.
+- You enter a recipe for a number of servings of your choice. The app converts the amounts to 1 serving and stores them that way. It also remembers the number of servings you entered, so editing shows your own amounts again. Amounts in pieces, tablespoons and teaspoons are only rounded for display, for example ¼ onion or ½ teaspoon.
+- Ingredients come from a fixed ingredient list. Each ingredient has a name and one fixed unit: g, ml, piece, tablespoon or teaspoon (default g). Tablespoon and teaspoon are meant for ingredients such as spices, oil and sauces. While entering, you get suggestions from that list, and you create a new ingredient on the spot. That unit applies everywhere: in recipes, stock and the shopping list.
 - You can edit a recipe. Changes only apply to batches that have not been confirmed yet. A recipe with batches or containers cannot be deleted, only archived.
 
 ## Planner
@@ -79,7 +79,6 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 1. **Cooking mode.** You go through the recipe step by step and the screen stays on (using the Wake Lock API). A step can have an optional timer that you start per step.
 1. **Macros.** Ingredients are linked to a nutrition database, and the macros per serving are calculated automatically.
 1. **Tags.** There is a list of default tags and you can add your own. In the recipe list you can filter by tags.
-1. **Tablespoon and teaspoon.** Extra units in recipes, converted to the ingredient's fixed unit.
 1. **Ingredient stock.** You mark ingredients you buy in bulk as stock items (such as chicken, rice or oats) and see how much of them you have at home. For each stock item you set a minimum stock; if the stock drops below it, the item is automatically added to the shopping list. On the cooking day the usage is deducted, and stock items checked off on the shopping list are added to the stock. When planning a batch you get a warning if the stock falls short, including batches that are already planned. You can always correct the amount manually.
 1. **Shelf life.** For each recipe you record how many days it keeps in the fridge and in the freezer. For each container you see whether it is in the fridge or the freezer and until when it keeps, counted from the cooking date. If you schedule a container after that date, you get a warning. Still open: what happens to the shelf life when you move a container from the freezer to the fridge.
 1. **Onboarding.** A welcome flow when you open the app for the first time, in which you set up your meal slots, for example.
@@ -89,7 +88,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 # Decisions
 
 1. **Ingredient stock.** Moved to V2 to keep the MVP small. Decisions that only apply to it are marked (V2).
-1. **Units and stock.** Each ingredient gets one fixed unit (g, ml or piece) that applies everywhere. Tablespoon and teaspoon come in V2.
+1. **Units and stock.** Each ingredient gets one fixed unit (g, ml, piece, tablespoon or teaspoon) that applies everywhere. Tablespoon and teaspoon are units of their own and are not converted to g or ml, so no density per ingredient is needed.
 1. **Containers.** A container has a status: planned, in stock, eaten or discarded. It only goes into stock when you confirm the cooking day.
 1. **Deducting ingredient stock (V2).** Usage is deducted on the cooking day.
 1. **Replenishing stock (V2).** By checking off stock items on the shopping list, or manually.
@@ -100,7 +99,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 1. **Changing and deleting recipes.** Changes only apply to batches that have not been confirmed yet. A recipe with batches or containers can only be archived.
 1. **Eaten.** A scheduled container is automatically marked as eaten after the time of its meal slot.
 1. **Containers per meal slot.** Multiple containers possible, one by default.
-1. **Entering recipes.** You enter a recipe for a number of servings of your choice. It is stored per serving, together with the number of servings you entered it for. Pieces are only rounded for display.
+1. **Entering recipes.** You enter a recipe for a number of servings of your choice. It is stored per serving, together with the number of servings you entered it for. Pieces, tablespoons and teaspoons are only rounded for display.
 1. **Shopping list.** Manual items are linked to an ingredient if the name matches, otherwise they are free text. Checked-off items disappear after a day.
 1. **Confirming fewer servings.** You choose which containers are dropped. Free containers are preselected first, then the most recently scheduled ones.
 1. **Meal time passed before confirmation.** The container stays in place until you confirm the cooking day, and is then immediately marked as eaten.

@@ -1,9 +1,9 @@
 import { Link, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
-import { formatQuantity } from '../domain/portions'
 import { useRecipe } from '../lib/recipes'
 import { RecipeActions } from '../recipes/RecipeActions'
 import { RecipePhoto } from '../recipes/RecipePhoto'
+import { formatQuantity } from '../ui/labels'
 
 /** One recipe: name, ingredients per serving and steps. */
 export function RecipePage() {

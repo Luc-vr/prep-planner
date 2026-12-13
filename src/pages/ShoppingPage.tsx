@@ -1,8 +1,8 @@
 import { Icon } from '../components/Icon'
-import { formatQuantity } from '../domain/portions'
 import { groupShoppingItems } from '../domain/shopping'
 import { useDeleteShoppingItems, useSetChecked, useShoppingItems } from '../lib/shopping'
 import { AddShoppingItemForm } from '../shopping/AddShoppingItemForm'
+import { formatQuantity } from '../ui/labels'
 
 export function ShoppingPage() {
   const { data: items, isPending, isError } = useShoppingItems()

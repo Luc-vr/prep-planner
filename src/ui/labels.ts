@@ -1,6 +1,7 @@
 // Dutch texts for the UI. The code itself uses the English domain terms.
 import type { ContainerStatus } from '../domain/containers'
 import { parseISODate } from '../domain/dates'
+import { formatAmount } from '../domain/portions'
 import type { IngredientUnit } from '../domain/ingredients'
 import type { MealSlot } from '../domain/mealSlots'
 
@@ -10,7 +11,19 @@ export const mealSlotLabels: Record<MealSlot, string> = {
   dinner: 'Diner',
 }
 
-export const unitLabels: Record<IngredientUnit, string> = { g: 'g', ml: 'ml', piece: 'stuks' }
+export const unitLabels: Record<IngredientUnit, string> = {
+  g: 'g',
+  ml: 'ml',
+  piece: 'stuks',
+  tbsp: 'el',
+  tsp: 'tl',
+}
+
+/** "75 g", "1½ el", or just "¼" for pieces. */
+export function formatQuantity(amount: number, unit: IngredientUnit): string {
+  const formatted = formatAmount(amount, unit)
+  return unit === 'piece' ? formatted : `${formatted} ${unitLabels[unit]}`
+}
 
 export const containerStatusLabels: Record<ContainerStatus, string> = {
   planned: 'Gepland',
