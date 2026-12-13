@@ -1,22 +1,24 @@
 import { Link, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
+import { useI18n } from '../i18n/I18nContext'
 import { useRecipe } from '../lib/recipes'
 import { RecipeActions } from '../recipes/RecipeActions'
+import { RecipeIngredients } from '../recipes/RecipeIngredients'
 import { RecipePhoto } from '../recipes/RecipePhoto'
-import { formatQuantity } from '../ui/labels'
 
-/** One recipe: name, ingredients per serving and steps. */
+/** One recipe: name, ingredients (scalable to any number of servings) and steps. */
 export function RecipePage() {
   // The :id part of the route /recipes/:id. The route always has one.
   const { id = '' } = useParams()
+  const { t } = useI18n()
   const { data: recipe, isPending, isError } = useRecipe(id)
 
-  if (isPending) return <p className="text-print">Laden…</p>
+  if (isPending) return <p className="text-print">{t.common.loading}</p>
 
   if (isError) {
     return (
       <p role="alert" className="error-text">
-        Het recept kon niet worden geladen.
+        {t.recipe.loadFailed}
       </p>
     )
   }
@@ -24,9 +26,9 @@ export function RecipePage() {
   if (recipe === null) {
     return (
       <div className="space-y-2">
-        <h1 className="page-title">Recept niet gevonden</h1>
+        <h1 className="page-title">{t.recipe.notFound}</h1>
         <Link to="/recipes" className="link-action">
-          Naar de recepten
+          {t.recipe.toRecipes}
         </Link>
       </div>
     )
@@ -36,7 +38,7 @@ export function RecipePage() {
     <article className="max-w-3xl space-y-5">
       <Link to="/recipes" className="link-action">
         <Icon name="arrow-left" size={16} strokeWidth={2.8} />
-        Recepten
+        {t.recipes.title}
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-4 border-b-[2.5px] border-ink pb-2">
         {/* The name is the user's own writing, so it is in marker. */}
@@ -44,11 +46,11 @@ export function RecipePage() {
         <div className="flex gap-2">
           {recipe.archivedAt === null && (
             <Link to={`/?plan=${recipe.id}`} className="btn btn-primary">
-              Inplannen
+              {t.recipe.plan}
             </Link>
           )}
           <Link to={`/recipes/${recipe.id}/edit`} className="btn">
-            Bewerken
+            {t.recipe.edit}
           </Link>
         </div>
       </div>
@@ -57,24 +59,14 @@ export function RecipePage() {
         alt={recipe.name}
         className="max-h-80 w-full rounded-[2px] object-cover md:w-auto"
       />
-      <p className="label-print">Ingevoerd voor {recipe.servings} porties</p>
-      {recipe.archivedAt && <p className="font-bold text-print">Dit recept is gearchiveerd.</p>}
+      {recipe.archivedAt && <p className="font-bold text-print">{t.recipe.isArchived}</p>}
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-extrabold tracking-[0.05em] uppercase">Ingrediënten per portie</h2>
-        <ul className="max-w-md">
-          {recipe.ingredients.map(({ ingredient, amountPerServing }) => (
-            <li key={ingredient.id} className="flex gap-4 border-b-2 border-rule py-1.5 text-lg font-medium">
-              <span className="w-24 shrink-0 text-right font-bold">{formatQuantity(amountPerServing, ingredient.unit)}</span>
-              {ingredient.name}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* key: a different recipe gets a fresh component, so the servings start over. */}
+      <RecipeIngredients key={recipe.id} recipe={recipe} />
 
       {recipe.steps.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-lg font-extrabold tracking-[0.05em] uppercase">Bereiding</h2>
+          <h2 className="text-lg font-extrabold tracking-[0.05em] uppercase">{t.recipe.steps}</h2>
           <ol className="max-w-[65ch] list-decimal space-y-2 pl-6 text-lg leading-snug font-medium marker:font-extrabold marker:text-print">
             {recipe.steps.map((step, index) => (
               // Steps have no id of their own; the list is read-only, so the index is a safe key.

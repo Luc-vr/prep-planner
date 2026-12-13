@@ -1,14 +1,15 @@
 import { useState, type SubmitEvent } from 'react'
 import { findIngredientByName } from '../domain/ingredients'
+import { useI18n } from '../i18n/I18nContext'
 import { useIngredients } from '../lib/ingredients'
 import { useAddShoppingItem } from '../lib/shopping'
-import { unitLabels } from '../ui/labels'
 
 /**
  * Add an item. A name that matches an ingredient is linked to it, so it is
  * added up with the same ingredient; any other name stays free text.
  */
 export function AddShoppingItemForm() {
+  const { t } = useI18n()
   const { data: ingredients = [] } = useIngredients()
   const add = useAddShoppingItem()
   const [name, setName] = useState('')
@@ -40,8 +41,8 @@ export function AddShoppingItemForm() {
         required
         list="shopping-suggestions"
         autoComplete="off"
-        aria-label="Item"
-        placeholder="Item toevoegen"
+        aria-label={t.shopping.item}
+        placeholder={t.shopping.addPlaceholder}
         value={name}
         onChange={(e) => setName(e.target.value)}
         className="field min-w-0 flex-1"
@@ -49,7 +50,7 @@ export function AddShoppingItemForm() {
       <datalist id="shopping-suggestions">
         {ingredients.map((option) => (
           <option key={option.id} value={option.name}>
-            {unitLabels[option.unit]}
+            {t.units[option.unit]}
           </option>
         ))}
       </datalist>
@@ -59,21 +60,21 @@ export function AddShoppingItemForm() {
             type="number"
             min={0.001}
             step="any"
-            aria-label="Hoeveelheid"
-            placeholder="Hoeveel"
+            aria-label={t.common.amount}
+            placeholder={t.shopping.howMuch}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             className="field w-24"
           />
-          {unitLabels[ingredient.unit]}
+          {t.units[ingredient.unit]}
         </label>
       )}
       <button type="submit" disabled={add.isPending} className="btn btn-primary">
-        Toevoegen
+        {t.shopping.add}
       </button>
       {add.isError && (
         <p role="alert" className="error-text">
-          Toevoegen is niet gelukt.
+          {t.shopping.addFailed}
         </p>
       )}
     </form>

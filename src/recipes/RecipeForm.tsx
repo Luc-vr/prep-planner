@@ -4,11 +4,12 @@ import { findIngredientByName, type IngredientUnit } from '../domain/ingredients
 import { moveItem } from '../domain/moveItem'
 import { toEditableAmount } from '../domain/portions'
 import { findDuplicateIngredientName, toRecipeInput, type Recipe } from '../domain/recipes'
+import { useI18n } from '../i18n/I18nContext'
 import { useIngredients } from '../lib/ingredients'
 import { MAX_PHOTO_BYTES } from '../lib/recipePhotos'
 import { useSaveRecipe } from '../lib/recipes'
-import { unitLabels } from '../ui/labels'
 import { Icon } from '../components/Icon'
+import { Select } from '../components/Select'
 import { RecipePhoto } from './RecipePhoto'
 
 // Form rows keep their input values as strings, exactly as typed. Each row
@@ -51,6 +52,7 @@ interface RecipeFormProps {
 
 /** Create or edit a recipe: name, servings, ingredients with amounts, and steps. */
 export function RecipeForm({ recipe }: RecipeFormProps) {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const { data: knownIngredients = [] } = useIngredients()
   const save = useSaveRecipe()
@@ -84,11 +86,11 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
 
     const duplicate = findDuplicateIngredientName(ingredients)
     if (duplicate) {
-      setFormError(`${duplicate} staat twee keer in het recept.`)
+      setFormError(t.recipeForm.duplicate(duplicate))
       return
     }
     if (photo && photo.size > MAX_PHOTO_BYTES) {
-      setFormError('De foto is groter dan 5 MB.')
+      setFormError(t.recipeForm.photoTooLarge)
       return
     }
     setFormError(null)
@@ -123,7 +125,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
     <form onSubmit={handleSubmit} className="max-w-3xl space-y-7">
       <div className="flex flex-wrap gap-4">
         <label className="label-print flex flex-1 flex-col gap-1">
-          Naam
+          {t.recipeForm.name}
           <input
             required
             value={name}
@@ -132,7 +134,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
           />
         </label>
         <label className="label-print flex w-28 flex-col gap-1">
-          Porties
+          {t.common.servings}
           <input
             type="number"
             required
@@ -146,14 +148,14 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">Foto</legend>
+        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">{t.recipeForm.photo}</legend>
         {recipe?.photoPath && !photo && !removePhoto && (
           <RecipePhoto path={recipe.photoPath} alt="" className="size-32 rounded-[2px] object-cover" />
         )}
-        {/* The file input itself is hidden; its label is the button, so the text is Dutch. */}
+        {/* The file input itself is hidden; its label is the button, so the text follows the chosen language. */}
         <div className="flex flex-wrap items-center gap-3">
           <label className="btn has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tape">
-            Foto kiezen
+            {t.recipeForm.choosePhoto}
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -164,7 +166,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
               }}
             />
           </label>
-          <span className="text-sm font-medium text-print">{photo ? photo.name : recipe?.photoPath ? 'Geen nieuwe foto gekozen' : 'Geen foto gekozen'}</span>
+          <span className="text-sm font-medium text-print">{photo ? photo.name : recipe?.photoPath ? t.recipeForm.noNewPhoto : t.recipeForm.noPhoto}</span>
         </div>
         {recipe?.photoPath && !photo && (
           <label className="flex min-h-10 items-center gap-2 font-medium">
@@ -173,18 +175,18 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
               checked={removePhoto}
               onChange={(e) => setRemovePhoto(e.target.checked)}
             />
-            Foto verwijderen
+            {t.recipeForm.removePhoto}
           </label>
         )}
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">Ingrediënten voor {servings || '…'} porties</legend>
+        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">{t.recipeForm.ingredientsFor(servings)}</legend>
         {/* Suggestions for every ingredient input, via its list attribute. */}
         <datalist id="ingredient-suggestions">
           {knownIngredients.map((ingredient) => (
             <option key={ingredient.id} value={ingredient.name}>
-              {unitLabels[ingredient.unit]}
+              {t.units[ingredient.unit]}
             </option>
           ))}
         </datalist>
@@ -197,8 +199,8 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                 required
                 list="ingredient-suggestions"
                 autoComplete="off"
-                aria-label="Ingrediënt"
-                placeholder="Ingrediënt"
+                aria-label={t.recipeForm.ingredient}
+                placeholder={t.recipeForm.ingredient}
                 value={row.name}
                 onChange={(e) => updateIngredient(row.key, { name: e.target.value })}
                 className="field min-w-0 flex-1 basis-full sm:basis-0"
@@ -209,25 +211,21 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                 // The database requires an amount above 0.
                 min={0.001}
                 step="any"
-                aria-label="Hoeveelheid"
-                placeholder="Hoeveelheid"
+                aria-label={t.common.amount}
+                placeholder={t.common.amount}
                 value={row.amount}
                 onChange={(e) => updateIngredient(row.key, { amount: e.target.value })}
                 className="field w-28 min-w-0 flex-1 sm:flex-none"
               />
-              <select
-                aria-label="Eenheid"
+              <Select
+                label={t.recipeForm.unit}
+                hideLabel
                 value={existing ? existing.unit : row.unit}
-                disabled={existing !== undefined}
-                onChange={(e) => updateIngredient(row.key, { unit: e.target.value as IngredientUnit })}
-                className="field"
-              >
-                {Object.entries(unitLabels).map(([unit, label]) => (
-                  <option key={unit} value={unit}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                isDisabled={existing !== undefined}
+                onChange={(unit) => updateIngredient(row.key, { unit })}
+                // Object.keys only knows it returns strings; these are exactly the units.
+                options={(Object.keys(t.units) as IngredientUnit[]).map((unit) => ({ value: unit, label: t.units[unit] }))}
+              />
               <button
                 type="button"
                 onClick={() => setIngredients((rows) => rows.filter((r) => r.key !== row.key))}
@@ -235,7 +233,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                 disabled={ingredients.length === 1}
                 className="link-action px-1 text-alert disabled:opacity-30"
               >
-                Verwijder
+                {t.common.remove}
               </button>
             </div>
           )
@@ -246,17 +244,17 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
           className="link-action"
         >
           <Icon name="plus" size={16} strokeWidth={3} />
-          Ingrediënt toevoegen
+          {t.recipeForm.addIngredient}
         </button>
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">Stappen</legend>
+        <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">{t.recipeForm.steps}</legend>
         {steps.map((row, index) => (
           <div key={row.key} className="flex items-start gap-2">
             <span className="w-6 pt-2 text-right font-extrabold text-print">{index + 1}.</span>
             <textarea
-              aria-label={`Stap ${index + 1}`}
+              aria-label={t.recipeForm.step(index + 1)}
               value={row.text}
               onChange={(e) => updateStep(row.key, e.target.value)}
               rows={2}
@@ -265,7 +263,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
             <div className="flex flex-col">
               <button
                 type="button"
-                aria-label={`Stap ${index + 1} omhoog`}
+                aria-label={t.recipeForm.stepUp(index + 1)}
                 onClick={() => setSteps((rows) => moveItem(rows, index, index - 1))}
                 disabled={index === 0}
                 className="btn btn-icon size-9 min-h-9 border-transparent bg-transparent disabled:opacity-30"
@@ -274,7 +272,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
               </button>
               <button
                 type="button"
-                aria-label={`Stap ${index + 1} omlaag`}
+                aria-label={t.recipeForm.stepDown(index + 1)}
                 onClick={() => setSteps((rows) => moveItem(rows, index, index + 1))}
                 disabled={index === steps.length - 1}
                 className="btn btn-icon size-9 min-h-9 border-transparent bg-transparent disabled:opacity-30"
@@ -287,7 +285,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
               onClick={() => setSteps((rows) => rows.filter((r) => r.key !== row.key))}
               className="link-action px-1 text-alert"
             >
-              Verwijder
+              {t.common.remove}
             </button>
           </div>
         ))}
@@ -297,7 +295,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
           className="link-action"
         >
           <Icon name="plus" size={16} strokeWidth={3} />
-          Stap toevoegen
+          {t.recipeForm.addStep}
         </button>
       </fieldset>
 
@@ -307,7 +305,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
           disabled={save.isPending}
           className="btn btn-primary"
         >
-          {save.isPending ? 'Opslaan…' : 'Opslaan'}
+          {save.isPending ? t.common.saving : t.common.save}
         </button>
         {formError && (
           <p role="alert" className="error-text">
@@ -316,7 +314,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
         )}
         {save.isError && (
           <p role="alert" className="error-text">
-            Opslaan is niet gelukt.
+            {t.common.saveFailed}
           </p>
         )}
       </div>

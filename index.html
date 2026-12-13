@@ -9,6 +9,21 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#111827" />
     <title>Prep Planner</title>
+    <!--
+      Set the theme and language before the first paint, so a dark-mode user
+      sees no white flash. ThemeProvider and I18nProvider take over after that.
+      Keep the keys in step with src/theme/theme.ts, src/theme/accent.ts and
+      src/i18n/language.ts.
+    -->
+    <script>
+      try {
+        var theme = localStorage.getItem('prep-planner:theme')
+        var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.documentElement.dataset.accent = localStorage.getItem('prep-planner:accent') || 'blue'
+        if (localStorage.getItem('prep-planner:language') === 'en') document.documentElement.lang = 'en'
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

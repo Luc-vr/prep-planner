@@ -68,8 +68,31 @@ Each step delivers something that works in the app and is committed directly to 
 - [x] PWA (installable on phone)
 - [x] GitHub Action that runs `pnpm check` on every push to `main`
 
+## 9. Display
+
+- [x] Dark mode: light, dark or follow the device, with the colour tokens switched on `<html data-theme>`
+- [x] Accent colour: blue, teal, purple or orange, with the tape tokens switched on `<html data-accent>`
+- [x] Language: Dutch and English, with texts in `src/i18n/` and the choice in Settings
+- [ ] Check the dark theme on a phone and in the installed PWA *(manual)*
+
+## 10. Use without an account (V2)
+
+- [ ] Turn on anonymous sign-ins in the Supabase dashboard and check that they work while sign-ups are turned off *(manual, own account)*
+- [ ] Turn off *Confirm email* in the Supabase dashboard, so adding an email address to a guest account needs no email *(manual, own account)*
+- [ ] `AuthGate`: sign in anonymously when there is no session, instead of showing the login screen
+- [ ] Check the RLS policies of all tables and of photo storage with an anonymous user (`is_anonymous` in the JWT)
+- [ ] Notice that a guest account only lives on this device, with a button to create an account
+- [ ] Create account: add email and password to the guest account (`supabase.auth.updateUser`), and check that no confirmation is asked
+- [ ] Settings: *Create account* and *Sign in* for a guest account, *Sign out* only for a normal account
+- [ ] Sign in from a guest account, with a warning that its data on this device is lost
+- [ ] Cleanup job for unused guest accounts (for example with `pg_cron`)
+
 ## Decisions
 
 - **Automatic "eaten".** Derived in the app, not stored: a scheduled container in stock counts as eaten once the time of its meal slot has passed (`effectiveStatus` in `src/domain/containers.ts`). The browser knows the local time zone, and no cron job is needed. Statuses set by hand (eaten, discarded) are stored.
 - **Removing checked-off items.** The app deletes items checked off more than a day ago when it loads the shopping list.
+- **Theme and language per device.** Stored in localStorage instead of Supabase, so they also work on the login screen and need no migration. Syncing them across devices would need a settings table.
+- **Translations without a library.** The texts are typed objects (`nl.ts`, and `en.ts` with the same type) passed down through React context. Enough for two languages; a library such as i18next only pays off with many languages or translators working outside the code.
 - **Confirming fewer servings.** Free containers are preselected first (dropping them changes no plan), then the most recently scheduled ones.
+- **Guest accounts instead of a localStorage fallback.** A localStorage version would need a second implementation of everything in `src/lib/`, would not fit recipe photos, and would need a migration with new ids when someone creates an account. An anonymous Supabase user has a real `auth.uid()`, so the `user_id` defaults, RLS and all queries keep working, and adding an email address keeps the same user.
+- **No mail server and no CAPTCHA.** The app is for a handful of people. The built-in Supabase mail only reaches members of the project team, so the app sends no emails at all: *Confirm email* is off and the owner resets forgotten passwords in the dashboard. Against abuse, the default rate limit on anonymous sign-ins is enough; a CAPTCHA can be added if it is ever needed.

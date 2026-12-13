@@ -60,6 +60,11 @@ describe('formatAmount', () => {
     expect(formatAmount(7.04, 'ml')).toBe('7')
   })
 
+  it('uses the separators of the given locale', () => {
+    expect(formatAmount(2.5, 'g', 'en-GB')).toBe('2.5')
+    expect(formatAmount(1250, 'ml', 'en-GB')).toBe('1,250')
+  })
+
   it('hides float noise from converting back and forth', () => {
     expect(formatAmount(forServings(toPerServing(500, 3), 3), 'g')).toBe('500')
   })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { completeMealSlotSettings, DEFAULT_MEAL_SLOT_SETTINGS } from './mealSlots'
+import { completeMealSlotSettings, DEFAULT_MEAL_SLOT_SETTINGS, defaultMealSlot } from './mealSlots'
 
 describe('completeMealSlotSettings', () => {
   it('returns the defaults when nothing is saved', () => {
@@ -31,5 +31,19 @@ describe('completeMealSlotSettings', () => {
       'lunch',
       'dinner',
     ])
+  })
+})
+
+describe('defaultMealSlot', () => {
+  it('picks dinner when it is enabled', () => {
+    expect(defaultMealSlot(['breakfast', 'lunch', 'dinner'])).toBe('dinner')
+  })
+
+  it('picks the last enabled slot when dinner is off', () => {
+    expect(defaultMealSlot(['breakfast', 'lunch'])).toBe('lunch')
+  })
+
+  it('falls back to dinner when no slot is enabled', () => {
+    expect(defaultMealSlot([])).toBe('dinner')
   })
 })

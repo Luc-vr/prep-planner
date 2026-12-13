@@ -1,20 +1,26 @@
+import { useState } from 'react'
 import { Modal } from '../components/Modal'
+import { SegmentedControl } from '../components/SegmentedControl'
 import { effectiveStatus } from '../domain/containers'
-import type { MealSlot } from '../domain/mealSlots'
+import { defaultMealSlot, type MealSlot } from '../domain/mealSlots'
 import { toISODate } from '../domain/dates'
+import { useI18n } from '../i18n/I18nContext'
 import { useChangeContainer, useOpenContainers } from '../lib/planning'
-import { formatDay, mealSlotLabels } from '../ui/labels'
 
 interface FillSlotDialogProps {
   date: string
-  mealSlot: MealSlot
+  /** The meal slots that are turned on, to choose from. */
+  slots: MealSlot[]
   slotTimes: Record<MealSlot, string>
   now: Date
   onClose: () => void
 }
 
-/** Schedule a free container on a meal slot. */
-export function FillSlotDialog({ date, mealSlot, slotTimes, now, onClose }: FillSlotDialogProps) {
+/** Schedule a free container on a day: first choose the meal slot, then the container. */
+export function FillSlotDialog({ date, slots, slotTimes, now, onClose }: FillSlotDialogProps) {
+  const { t, format } = useI18n()
+  // The prop only sets the starting value; after that the choice is this dialog's own state.
+  const [mealSlot, setMealSlot] = useState<MealSlot>(() => defaultMealSlot(slots))
   const { data: containers, isPending } = useOpenContainers(toISODate(now))
   const change = useChangeContainer()
   const free = (containers ?? [])
@@ -23,11 +29,19 @@ export function FillSlotDialog({ date, mealSlot, slotTimes, now, onClose }: Fill
     .sort((a, b) => a.recipeName.localeCompare(b.recipeName) || a.cookDate.localeCompare(b.cookDate))
 
   return (
-    <Modal title={`${formatDay(date)} · ${mealSlotLabels[mealSlot]}`} onClose={onClose}>
+    <Modal title={t.fillSlot.title(format.day(date))} onClose={onClose}>
+      <SegmentedControl
+        legend={t.place.mealSlot}
+        options={slots.map((slot) => ({ value: slot, label: t.mealSlots[slot] }))}
+        value={mealSlot}
+        onChange={setMealSlot}
+        className="mb-4"
+      />
+
       {isPending ? (
-        <p className="text-print">Laden…</p>
+        <p className="text-print">{t.common.loading}</p>
       ) : free.length === 0 ? (
-        <p className="text-print">Er zijn geen vrije bakjes. Plan een bereiding om bakjes te maken.</p>
+        <p className="text-print">{t.fillSlot.noFree}</p>
       ) : (
         <ul className="divide-y-2 divide-rule">
           {free.map((container) => (
@@ -45,8 +59,8 @@ export function FillSlotDialog({ date, mealSlot, slotTimes, now, onClose }: Fill
               >
                 <span className="font-marker text-[1.35rem] leading-tight">{container.recipeName}</span>
                 <span className="label-print">
-                  gekookt {formatDay(container.cookDate)}
-                  {!container.batchConfirmed && ' · nog niet bevestigd'}
+                  {t.fillSlot.cooked(format.day(container.cookDate))}
+                  {!container.batchConfirmed && t.fillSlot.notConfirmed}
                 </span>
               </button>
             </li>
@@ -55,7 +69,7 @@ export function FillSlotDialog({ date, mealSlot, slotTimes, now, onClose }: Fill
       )}
       {change.isError && (
         <p role="alert" className="error-text">
-          Inplannen is niet gelukt.
+          {t.fillSlot.scheduleFailed}
         </p>
       )}
     </Modal>

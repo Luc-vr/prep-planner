@@ -1,10 +1,13 @@
 import { NavLink } from 'react-router'
+import { useI18n } from '../i18n/I18nContext'
+import type { Messages } from '../i18n/nl'
 
-const sections = [
-  { to: '/', label: 'Planner' },
-  { to: '/recipes', label: 'Recepten' },
-  { to: '/stock', label: 'Prepvoorraad' },
-  { to: '/shopping', label: 'Boodschappen' },
+// The label is a key into t.nav, so the text follows the chosen language.
+const sections: { to: string; label: keyof Messages['nav'] }[] = [
+  { to: '/', label: 'planner' },
+  { to: '/recipes', label: 'recipes' },
+  { to: '/stock', label: 'stock' },
+  { to: '/shopping', label: 'shopping' },
 ]
 
 /** NavLink calls this with isActive, based on the current URL. The active section is boxed in marker. */
@@ -19,10 +22,11 @@ function linkClass({ isActive }: { isActive: boolean }) {
  * bottom of the screen, on wider screens it sits in the header.
  */
 export function MainNav() {
+  const { t } = useI18n()
   return (
     <nav
-      aria-label="Hoofdmenu"
-      className="board fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 gap-1 border-t-[6px] border-tape px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:static md:z-auto md:flex md:gap-1.5 md:border-0 md:bg-none md:p-0 md:shadow-none"
+      aria-label={t.nav.mainMenu}
+      className="board-surface fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 gap-1 border-t-[6px] border-tape px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:static md:z-auto md:flex md:gap-1.5 md:border-0 md:bg-none md:p-0"
     >
       {sections.map((section) => (
         <NavLink
@@ -33,7 +37,7 @@ export function MainNav() {
           end={section.to === '/'}
           className={linkClass}
         >
-          {section.label}
+          {t.nav[section.label]}
         </NavLink>
       ))}
     </nav>

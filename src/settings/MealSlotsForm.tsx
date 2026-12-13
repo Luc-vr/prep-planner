@@ -1,7 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
+import { TimeField } from '../components/TimeField'
 import type { MealSlot, MealSlotSetting } from '../domain/mealSlots'
+import { useI18n } from '../i18n/I18nContext'
 import { useSaveMealSlotSettings } from '../lib/mealSlots'
-import { mealSlotLabels as labels } from '../ui/labels'
 
 interface MealSlotsFormProps {
   initialSettings: MealSlotSetting[]
@@ -10,6 +11,7 @@ interface MealSlotsFormProps {
 /** Edit which meal slots are used and at what time. Saves all slots at once. */
 export function MealSlotsForm({ initialSettings }: MealSlotsFormProps) {
   // A local copy to edit; it is only sent to the database on submit.
+  const { t } = useI18n()
   const [settings, setSettings] = useState(initialSettings)
   const save = useSaveMealSlotSettings()
 
@@ -37,16 +39,15 @@ export function MealSlotsForm({ initialSettings }: MealSlotsFormProps) {
               checked={setting.enabled}
               onChange={(e) => update(setting.slot, { enabled: e.target.checked })}
             />
-            {labels[setting.slot]}
+            {t.mealSlots[setting.slot]}
           </label>
-          <input
-            type="time"
-            required
-            aria-label={`Tijd ${labels[setting.slot].toLowerCase()}`}
+          <TimeField
+            label={t.settings.timeOf(t.mealSlots[setting.slot])}
+            hideLabel
+            isRequired
             value={setting.timeOfDay}
-            disabled={!setting.enabled}
-            onChange={(e) => update(setting.slot, { timeOfDay: e.target.value })}
-            className="field"
+            isDisabled={!setting.enabled}
+            onChange={(timeOfDay) => update(setting.slot, { timeOfDay })}
           />
         </div>
       ))}
@@ -57,12 +58,12 @@ export function MealSlotsForm({ initialSettings }: MealSlotsFormProps) {
           disabled={save.isPending}
           className="btn btn-primary"
         >
-          {save.isPending ? 'Opslaan…' : 'Opslaan'}
+          {save.isPending ? t.common.saving : t.common.save}
         </button>
-        {save.isSuccess && <p className="font-semibold text-tick">Opgeslagen</p>}
+        {save.isSuccess && <p className="font-semibold text-tick">{t.common.saved}</p>}
         {save.isError && (
           <p role="alert" className="error-text">
-            Opslaan is niet gelukt.
+            {t.common.saveFailed}
           </p>
         )}
       </div>

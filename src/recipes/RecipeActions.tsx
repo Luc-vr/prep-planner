@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import type { Recipe } from '../domain/recipes'
+import { useI18n } from '../i18n/I18nContext'
 import { RecipeInUseError, useDeleteRecipe, useSetRecipeArchived } from '../lib/recipes'
 
 interface RecipeActionsProps {
@@ -8,13 +9,14 @@ interface RecipeActionsProps {
 
 /** Archive, restore and delete buttons for a recipe. */
 export function RecipeActions({ recipe }: RecipeActionsProps) {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const setArchived = useSetRecipeArchived()
   const deleteRecipe = useDeleteRecipe()
   const isArchived = recipe.archivedAt !== null
 
   function handleDelete() {
-    if (!window.confirm(`${recipe.name} definitief verwijderen?`)) return
+    if (!window.confirm(t.recipe.confirmDelete(recipe.name))) return
     deleteRecipe.mutate(recipe, { onSuccess: () => navigate('/recipes') })
   }
 
@@ -27,7 +29,7 @@ export function RecipeActions({ recipe }: RecipeActionsProps) {
           disabled={setArchived.isPending}
           className="link-action"
         >
-          {isArchived ? 'Terugzetten uit archief' : 'Archiveren'}
+          {isArchived ? t.recipe.restore : t.recipe.archive}
         </button>
         <button
           type="button"
@@ -35,19 +37,19 @@ export function RecipeActions({ recipe }: RecipeActionsProps) {
           disabled={deleteRecipe.isPending}
           className="link-action text-alert"
         >
-          Verwijderen
+          {t.recipe.delete}
         </button>
       </div>
       {setArchived.isError && (
         <p role="alert" className="error-text">
-          Archiveren is niet gelukt.
+          {t.recipe.archiveFailed}
         </p>
       )}
       {deleteRecipe.isError && (
         <p role="alert" className="error-text">
           {deleteRecipe.error instanceof RecipeInUseError
-            ? 'Dit recept is al gepland of gekookt. Je kunt het alleen archiveren.'
-            : 'Verwijderen is niet gelukt.'}
+            ? t.recipe.inUse
+            : t.recipe.deleteFailed}
         </p>
       )}
     </div>

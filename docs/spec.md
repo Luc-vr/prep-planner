@@ -1,6 +1,6 @@
 # Prep Planner – Functional spec
 
-The app's UI is in Dutch. This spec uses English terms, which match the names in the code. The glossary gives the Dutch UI label for each term.
+The app's UI is in Dutch by default and can be switched to English in the settings. This spec uses English terms, which match the names in the code. The glossary gives the Dutch UI label for each term.
 
 # Glossary
 
@@ -13,6 +13,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 | Meal slot | Maaltijdmoment | Breakfast, lunch or dinner, each with a time. You choose which ones you use and at what time |
 | Prep stock | Prepvoorraad | All containers you have at home |
 | Ingredient stock | Ingrediëntenvoorraad | (V2) How much you have at home of your stock items: ingredients you buy in bulk, such as chicken and rice |
+| Guest account | Gastaccount | (V2) The account you get automatically when you use the app without signing up. Its data is only reachable on that device until you add an email address and password |
 
 # MVP
 
@@ -24,13 +25,14 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 - Steps are in a fixed order that you can change.
 - You enter a recipe for a number of servings of your choice. The app converts the amounts to 1 serving and stores them that way. It also remembers the number of servings you entered, so editing shows your own amounts again. Amounts in pieces, tablespoons and teaspoons are only rounded for display, for example ¼ onion or ½ teaspoon.
 - Ingredients come from a fixed ingredient list. Each ingredient has a name and one fixed unit: g, ml, piece, tablespoon or teaspoon (default g). Tablespoon and teaspoon are meant for ingredients such as spices, oil and sauces. While entering, you get suggestions from that list, and you create a new ingredient on the spot. That unit applies everywhere: in recipes, stock and the shopping list.
+- When you view a recipe, the ingredients are shown for the number of servings it was entered for. You can change that number with − and + (at least 1), and the amounts update along with it. This is only for viewing: it changes nothing in the recipe.
 - You can edit a recipe. Changes only apply to batches that have not been confirmed yet. A recipe with batches or containers cannot be deleted, only archived.
 
 ## Planner
 
 *As a user I want to see per week what I eat and when I cook.*
 
-- The week view shows Monday through Sunday, with the meal slots and scheduled containers for each day. The days are stacked vertically. On mobile you see one week, on desktop three weeks side by side.
+- The week view shows Monday through Sunday, with the scheduled containers for each day, grouped by meal slot. Only meal slots that have something scheduled are shown; a day with nothing scheduled stays a single short line. The days are stacked vertically. On mobile you see one week, on desktop three weeks side by side.
 - A meal slot can hold multiple containers. By default you schedule one.
 - You choose which meal slots you use (breakfast, lunch and/or dinner) and at what time they are.
 - Cooking days (batches) are visible in the overview.
@@ -48,6 +50,7 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 
 - If you open the app after the cooking day of a batch that has not been confirmed yet, you get a reminder to confirm the cooking day.
 - When confirming, you enter the actual number of servings. Only then do the containers go into the prep stock.
+- Before you confirm, the app explains what confirming does and shows what happens to the containers for the number you entered: all go into the prep stock, some are dropped, or extra free containers are added. In the UI the action is called *Gekookt! Naar prepvoorraad*.
 - If you confirm fewer servings than planned, you choose which containers are dropped. Free containers are preselected first, because dropping them changes no plan, then the most recently scheduled ones.
 - If the time of a scheduled container has already passed before you confirm the cooking day, the container stays in place. When you confirm, it is immediately marked as eaten.
 - As long as a batch has not been confirmed, you can move it, change the number of servings or cancel it.
@@ -83,7 +86,12 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 1. **Shelf life.** For each recipe you record how many days it keeps in the fridge and in the freezer. For each container you see whether it is in the fridge or the freezer and until when it keeps, counted from the cooking date. If you schedule a container after that date, you get a warning. Still open: what happens to the shelf life when you move a container from the freezer to the fridge.
 1. **Onboarding.** A welcome flow when you open the app for the first time, in which you set up your meal slots, for example.
 1. **Ingredient management.** A screen under Settings to rename, merge and delete ingredients when they are not used anywhere. Still open: merging ingredients with different units.
-1. **Accounts.** A sign-up screen, password reset and sharing a planning with others. The MVP has a single login without sign-up.
+1. **Use without an account.** You can start using the app right away, without signing up. On the first visit you automatically get a guest account, and your data is stored in the database just like with a normal account. A guest account is only reachable on that device: if you clear the browser data or switch devices, you can no longer get to it. The app shows this in a notice, with a button to create an account.
+1. **Creating an account.** You turn your guest account into a normal account by adding an email address and password. All your data stays, and you can then sign in on other devices. The app sends no emails, so the email address is not confirmed.
+1. **Signing in and out.** You can sign in to an existing account from Settings. If you are using a guest account at that moment, you are warned that its data on this device will be lost. A guest account cannot sign out, because that would also lose its data. A normal account can sign out, after which you are back on a new, empty guest account.
+1. **Forgotten password.** There is no password reset in the app. The owner sets a new password in the Supabase dashboard.
+1. **Cleaning up guest accounts.** Guest accounts that have not been used for a long time are deleted, including their data. Still open: after how long.
+1. **Sharing.** Sharing a planning with others.
 
 # Decisions
 
@@ -108,7 +116,11 @@ The app's UI is in Dutch. This spec uses English terms, which match the names in
 1. **Week view.** The days are stacked vertically. On desktop three weeks are shown side by side.
 1. **Uneaten containers.** You put them back in stock or discard them. You can also do this afterwards.
 1. **Meal slots.** Configurable, with three options: breakfast, lunch and dinner. Each slot has a time that you change in the settings.
-1. **Login.** The app is on a public URL, so the MVP has a login to protect the data. There is no sign-up screen: the account is created in the Supabase dashboard. Every row belongs to a user and you only see your own data. Sign-up, password reset and sharing come in V2.
+1. **Login.** The app is on a public URL, so the MVP has a login to protect the data. There is no sign-up screen: the account is created in the Supabase dashboard. Every row belongs to a user and you only see your own data. Use without an account, creating an account and sharing come in V2.
+1. **Guest accounts instead of local storage (V2).** Using the app without an account works through anonymous Supabase accounts, not through a local copy in the browser. That keeps one way of storing data, every row still belongs to a user, and creating an account keeps the same user, so no data has to be moved.
+1. **No emails (V2).** The app is meant for a handful of people, so it sends no emails and needs no mail server of its own. Email addresses are not confirmed, and a forgotten password is reset by the owner.
+1. **Signing in with a guest account (V2).** The data of a guest account is not merged into the account you sign in to. Merging would mean solving conflicts between two sets of recipes, ingredients and plans, for a situation that rarely happens.
+1. **Theme, accent colour and language.** The app has a light and a dark theme, and by default follows the device setting. The accent colour (the colour of everything you can press) is blue by default; you can also choose teal, purple or orange. The UI is available in Dutch (default) and English. These choices are stored per device (in the browser), so they also apply on the login screen and need no database table. Data you enter yourself, such as recipe and ingredient names, is not translated.
 1. **Bulk stock (V2).** Only stock items (such as chicken and rice) are tracked. If an item drops below its minimum stock, it is automatically added to the shopping list.
 
 # Scope
@@ -123,8 +135,8 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 
 ### 1. Week view (home screen)
 
-- **Shows:** the days from Monday through Sunday stacked vertically, with the selected meal slots and scheduled containers for each day. On desktop three weeks are shown side by side. Cooking days are highlighted. If a cooking day is awaiting confirmation, a notice appears at the top.
-- **Actions:** browse to the previous or next week, plan a batch, schedule a free container on an empty meal slot, open a container and open a cooking day.
+- **Shows:** the days from Monday through Sunday stacked vertically, with the scheduled containers for each day, grouped by meal slot. Meal slots without containers are not shown. On desktop three weeks are shown side by side. Cooking days are highlighted. If a cooking day is awaiting confirmation, a notice appears at the top.
+- **Actions:** browse to the previous or next week, plan a batch, add a meal to a day (one button per day: you choose the meal slot in the dialog, dinner by default), open a container and open a cooking day.
 
 ### 2. Recipe list
 
@@ -153,13 +165,15 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 
 ### 7. Settings
 
-- **Shows:** the meal slots breakfast, lunch and dinner.
-- **Actions:** turn meal slots on and off, set the time for each slot, and sign out.
+- **Shows:** the meal slots breakfast, lunch and dinner, and the display options: theme (light, dark, or following the device), accent colour (blue, teal, purple or orange) and language (Dutch or English).
+- **Actions:** turn meal slots on and off, set the time for each slot, choose the theme, accent colour and language, and sign out. These apply immediately and are remembered on the device, not in the account.
+- **V2:** with a guest account, *Create account* and *Sign in* instead of *Sign out*.
 
 ### 12. Login
 
 - **Shows:** email address and password. Shown instead of the app as long as you are not signed in. After signing in, the app remembers you on that device.
 - **Actions:** sign in. A wrong email address or password gives an error message.
+- **V2:** no longer shown on the first visit, because you start with a guest account. You open it from Settings.
 
 ## Dialogs
 
@@ -175,7 +189,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 
 ### 10. Schedule container
 
-- **Shows:** from the week view, the free containers per recipe. From the prep stock, a choice of day and meal slot.
+- **Shows:** from the week view, a choice of meal slot (dinner by default, or the last slot of the day if dinner is turned off) and the free containers per recipe. From the prep stock, a choice of day and meal slot.
 - **Actions:** link a container to a day and meal slot.
 
 ### 11. Container

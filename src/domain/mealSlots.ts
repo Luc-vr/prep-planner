@@ -36,3 +36,12 @@ export function slotTimesOf(settings: readonly MealSlotSetting[]): Record<MealSl
     dinner: complete[2].timeOfDay,
   }
 }
+
+/**
+ * The meal slot to preselect when adding a meal: dinner, or the last enabled
+ * slot of the day when dinner is turned off.
+ */
+export function defaultMealSlot(enabled: readonly MealSlot[]): MealSlot {
+  if (enabled.includes('dinner')) return 'dinner'
+  return enabled.at(-1) ?? 'dinner'
+}

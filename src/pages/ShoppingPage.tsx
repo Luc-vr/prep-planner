@@ -1,10 +1,11 @@
 import { Icon } from '../components/Icon'
 import { groupShoppingItems } from '../domain/shopping'
+import { useI18n } from '../i18n/I18nContext'
 import { useDeleteShoppingItems, useSetChecked, useShoppingItems } from '../lib/shopping'
 import { AddShoppingItemForm } from '../shopping/AddShoppingItemForm'
-import { formatQuantity } from '../ui/labels'
 
 export function ShoppingPage() {
+  const { t, format } = useI18n()
   const { data: items, isPending, isError } = useShoppingItems()
   const setChecked = useSetChecked()
   const remove = useDeleteShoppingItems()
@@ -13,17 +14,17 @@ export function ShoppingPage() {
 
   return (
     <div className="max-w-2xl space-y-5">
-      <h1 className="page-title">Boodschappen</h1>
+      <h1 className="page-title">{t.shopping.title}</h1>
       <AddShoppingItemForm />
 
       {isPending ? (
-        <p className="text-print">Laden…</p>
+        <p className="text-print">{t.common.loading}</p>
       ) : isError ? (
         <p role="alert" className="error-text">
-          De boodschappenlijst kon niet worden geladen.
+          {t.shopping.loadFailed}
         </p>
       ) : lines.length === 0 ? (
-        <p className="text-print">De boodschappenlijst is leeg.</p>
+        <p className="text-print">{t.shopping.empty}</p>
       ) : (
         <ul className="border-t-[2.5px] border-ink">
           {lines.map((line) => (
@@ -39,13 +40,13 @@ export function ShoppingPage() {
                   className="shrink-0 self-center"
                 />
                 {line.amount !== null && line.unit && (
-                  <span className="text-lg font-bold">{formatQuantity(line.amount, line.unit)}</span>
+                  <span className="text-lg font-bold">{format.quantity(line.amount, line.unit)}</span>
                 )}
                 <span className="font-marker text-[1.4rem] leading-tight">{line.label}</span>
               </label>
               <button
                 type="button"
-                aria-label={`${line.label} verwijderen`}
+                aria-label={t.shopping.deleteItem(line.label)}
                 onClick={() => remove.mutate(line.itemIds)}
                 className="btn btn-icon shrink-0 border-transparent bg-transparent text-print"
               >
@@ -57,7 +58,7 @@ export function ShoppingPage() {
       )}
       {(setChecked.isError || remove.isError) && (
         <p role="alert" className="error-text">
-          Dat is niet gelukt.
+          {t.common.failed}
         </p>
       )}
     </div>

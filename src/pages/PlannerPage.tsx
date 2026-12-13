@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router'
 import { batchesAwaitingConfirmation, type Batch } from '../domain/batches'
 import type { Container } from '../domain/containers'
 import { addDays, isISODate, isoWeek, startOfWeek, toISODate } from '../domain/dates'
-import { slotTimesOf, type MealSlot } from '../domain/mealSlots'
+import { slotTimesOf } from '../domain/mealSlots'
+import { useI18n } from '../i18n/I18nContext'
 import { useMealSlotSettings } from '../lib/mealSlots'
 import { useBatchesInRange, useScheduledContainers, useUnconfirmedBatches } from '../lib/planning'
 import { Icon } from '../components/Icon'
@@ -13,7 +14,6 @@ import { ContainerDialog } from '../planner/ContainerDialog'
 import { FillSlotDialog } from '../planner/FillSlotDialog'
 import { PlanBatchDialog } from '../planner/PlanBatchDialog'
 import { WeekView } from '../planner/WeekView'
-import { formatMonths, formatWeekRange } from '../ui/labels'
 import { useNow } from '../ui/useNow'
 
 /**
@@ -24,13 +24,14 @@ type OpenDialog =
   | { kind: 'plan'; recipeId?: string }
   | { kind: 'batch'; batch: Batch; startConfirming?: boolean }
   | { kind: 'container'; container: Container }
-  | { kind: 'fill'; date: string; mealSlot: MealSlot }
+  | { kind: 'fill'; date: string }
   | null
 
 export function PlannerPage() {
   // The week lives in the URL (?week=2026-12-14), so back/forward and
   // reloading keep it. ?plan=<recipe id> opens the plan dialog for a recipe.
   const [searchParams, setSearchParams] = useSearchParams()
+  const { t, format } = useI18n()
   const now = useNow()
   const today = toISODate(now)
   const weekParam = searchParams.get('week')
@@ -64,12 +65,12 @@ export function PlannerPage() {
   }
 
   if (settings.isPending || containers.isPending || batches.isPending || unconfirmed.isPending) {
-    return <p className="text-print">Laden…</p>
+    return <p className="text-print">{t.common.loading}</p>
   }
   if (settings.isError || containers.isError || batches.isError || unconfirmed.isError) {
     return (
       <p role="alert" className="error-text">
-        De planning kon niet worden geladen.
+        {t.planner.loadFailed}
       </p>
     )
   }
@@ -81,45 +82,52 @@ export function PlannerPage() {
 
   return (
     <div className="space-y-5 lg:space-y-3">
-      <h1 className="sr-only">Planner</h1>
-      <div className="flex flex-wrap items-center gap-3">
+      <h1 className="sr-only">{t.nav.planner}</h1>
+      {/*
+        The month takes the leftover space and is cut off rather than pushing
+        anything, so the week buttons stay put whatever month is shown. On a
+        phone the month gets its own line.
+      */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3 lg:flex-nowrap lg:gap-x-5">
         {/* The month in marker, as written at the top of the board. One week on mobile, three on desktop. */}
-        <p className="mr-3 font-marker text-[2.6rem] leading-none md:text-5xl">
-          <span className="lg:hidden">{formatMonths(monday, addDays(monday, 6))}</span>
-          <span className="hidden lg:inline">{formatMonths(monday, lastDay)}</span>
+        <p className="w-full min-w-0 truncate pb-1 font-marker text-[2.6rem] leading-none md:text-5xl lg:w-auto lg:flex-1">
+          <span className="lg:hidden">{format.months(monday, addDays(monday, 6))}</span>
+          <span className="hidden lg:inline">{format.months(monday, lastDay)}</span>
         </p>
-        <nav aria-label="Weken" className="flex items-center gap-2">
+        <nav aria-label={t.planner.weeks} className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Vorige week"
+            aria-label={t.planner.previousWeek}
             onClick={() => goToWeek(addDays(monday, -7))}
             className="btn btn-icon"
           >
             <Icon name="chevron-left" />
           </button>
           <button type="button" onClick={() => goToWeek(startOfWeek(today))} className="btn">
-            Deze week
+            {t.planner.thisWeek}
           </button>
           <button
             type="button"
-            aria-label="Volgende week"
+            aria-label={t.planner.nextWeek}
             onClick={() => goToWeek(addDays(monday, 7))}
             className="btn btn-icon"
           >
             <Icon name="chevron-right" />
           </button>
         </nav>
-        <button type="button" onClick={() => setDialog({ kind: 'plan' })} className="btn btn-primary">
+        <button type="button" onClick={() => setDialog({ kind: 'plan' })} className="btn btn-primary ml-auto lg:ml-0">
           <Icon name="plus" size={16} strokeWidth={3} />
-          Bereiding plannen
+          {/* Shorter on a phone, so it fits on one line with the week buttons. */}
+          <span className="sm:hidden">{t.planner.planShort}</span>
+          <span className="hidden sm:inline">{t.planner.planBatch}</span>
         </button>
-        {awaiting.length > 0 && (
-          <ConfirmNote
-            batches={awaiting}
-            onConfirm={(batch) => setDialog({ kind: 'batch', batch, startConfirming: true })}
-          />
-        )}
       </div>
+      {awaiting.length > 0 && (
+        <ConfirmNote
+          batches={awaiting}
+          onConfirm={(batch) => setDialog({ kind: 'batch', batch, startConfirming: true })}
+        />
+      )}
 
       {/* One week on mobile, three side by side on desktop, separated by strips of tape. */}
       <div className="grid gap-x-5 lg:grid-cols-[minmax(0,1fr)_0.75rem_minmax(0,1fr)_0.75rem_minmax(0,1fr)]">
@@ -129,8 +137,8 @@ export function PlannerPage() {
             {index > 0 && <div aria-hidden="true" className="tape hidden lg:block" />}
             <section className={index === 0 ? '' : 'hidden lg:block'}>
               <h2 className="flex items-baseline gap-2.5 border-b-[2.5px] border-ink pb-1 font-marker text-3xl leading-none">
-                Week {isoWeek(weekMonday)}
-                <span className="font-sans text-sm font-bold tracking-[0.06em] text-print uppercase">{formatWeekRange(weekMonday, addDays(weekMonday, 6))}</span>
+                {t.planner.week(isoWeek(weekMonday))}
+                <span className="font-sans text-sm font-bold tracking-[0.06em] text-print uppercase">{format.weekRange(weekMonday, addDays(weekMonday, 6))}</span>
               </h2>
               <WeekView
                 monday={weekMonday}
@@ -142,7 +150,7 @@ export function PlannerPage() {
                 batches={batches.data}
                 onOpenContainer={(container) => setDialog({ kind: 'container', container })}
                 onOpenBatch={(batch) => setDialog({ kind: 'batch', batch })}
-                onFillSlot={(date, mealSlot) => setDialog({ kind: 'fill', date, mealSlot })}
+                onAddMeal={(date) => setDialog({ kind: 'fill', date })}
               />
             </section>
           </Fragment>
@@ -167,7 +175,7 @@ export function PlannerPage() {
       {dialog?.kind === 'fill' && (
         <FillSlotDialog
           date={dialog.date}
-          mealSlot={dialog.mealSlot}
+          slots={slotNames}
           slotTimes={slotTimes}
           now={now}
           onClose={closeDialog}

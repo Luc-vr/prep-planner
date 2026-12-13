@@ -1,4 +1,5 @@
 import type { Batch } from '../domain/batches'
+import { useI18n } from '../i18n/I18nContext'
 
 interface CookingNoteProps {
   batch: Batch
@@ -9,17 +10,18 @@ interface CookingNoteProps {
 
 /** "Koken: Hachee ×6" in red marker, with a circled warning when it still needs confirming. */
 export function CookingNote({ batch, awaiting, onOpen }: CookingNoteProps) {
+  const { t } = useI18n()
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Koken: ${batch.recipeName}, ${batch.servings} porties${awaiting ? ', niet bevestigd' : ''}`}
+      aria-label={t.planner.cookingLabel(batch.recipeName, batch.servings, awaiting)}
       className="block min-h-8 text-left lg:min-h-7 font-marker text-[1.3rem] leading-tight text-alert decoration-2 underline-offset-4 hover:underline"
     >
-      Koken: {batch.recipeName} ×{batch.servings}
+      {t.planner.cooking(batch.recipeName, batch.servings)}
       {awaiting && (
         <span className="relative ml-5 inline-block px-1.5 whitespace-nowrap">
-          niet bevestigd
+          {t.planner.notConfirmedMark}
           {/* A hand-drawn circle around the warning. */}
           <svg
             aria-hidden="true"

@@ -1,6 +1,6 @@
 import { Icon } from '../components/Icon'
 import type { ContainerStatus } from '../domain/containers'
-import { containerStatusLabels } from '../ui/labels'
+import { useI18n } from '../i18n/I18nContext'
 
 interface ContainerMarkProps {
   recipeName: string
@@ -19,6 +19,7 @@ const statusClasses: Record<ContainerStatus, string> = {
 
 /** A container in the week view, written in marker. */
 export function ContainerMark({ recipeName, status, onOpen }: ContainerMarkProps) {
+  const { t } = useI18n()
   return (
     <button
       type="button"
@@ -28,7 +29,7 @@ export function ContainerMark({ recipeName, status, onOpen }: ContainerMarkProps
       {status === 'eaten' && <Icon name="tick" size={18} strokeWidth={2.8} className="shrink-0 text-tick" />}
       <span className="min-w-0">{recipeName}</span>
       {/* The status is visible as a mark; screen readers get it as text. */}
-      <span className="sr-only">, {containerStatusLabels[status].toLowerCase()}</span>
+      <span className="sr-only">, {t.containerStatus[status].toLowerCase()}</span>
     </button>
   )
 }

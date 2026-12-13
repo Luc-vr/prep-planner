@@ -1,8 +1,9 @@
 import { useState, type SubmitEvent } from 'react'
+import { DateField } from '../components/DateField'
 import { Modal } from '../components/Modal'
 import type { Batch } from '../domain/batches'
+import { useI18n } from '../i18n/I18nContext'
 import { useAddBatchToShoppingList, useCancelBatch, useUpdateBatch } from '../lib/planning'
-import { formatLongDay } from '../ui/labels'
 import { ConfirmBatchForm } from './ConfirmBatchForm'
 
 interface BatchDialogProps {
@@ -14,6 +15,7 @@ interface BatchDialogProps {
 
 /** A cooking day: change, cancel or confirm a batch. */
 export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDialogProps) {
+  const { t, format } = useI18n()
   const isConfirmed = batch.confirmedAt !== null
   const [confirming, setConfirming] = useState(startConfirming && !isConfirmed)
   const [cookDate, setCookDate] = useState(batch.cookDate)
@@ -28,16 +30,16 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
   }
 
   function handleCancel() {
-    if (!window.confirm(`Bereiding van ${batch.recipeName} annuleren? De ingeplande bakjes verdwijnen.`)) return
+    if (!window.confirm(t.batch.confirmCancel(batch.recipeName))) return
     cancel.mutate(batch.id, { onSuccess: onClose })
   }
 
   return (
-    <Modal title={`Koken: ${batch.recipeName}`} onClose={onClose}>
+    <Modal title={t.batch.title(batch.recipeName)} onClose={onClose}>
       <div className="space-y-4">
         <p className="font-medium text-print">
-          {formatLongDay(batch.cookDate)} · {batch.servings} porties ·{' '}
-          {isConfirmed ? 'bevestigd' : 'nog niet bevestigd'}
+          {format.longDay(batch.cookDate)} · {t.common.servingCount(batch.servings)} ·{' '}
+          {isConfirmed ? t.batch.confirmed : t.batch.notConfirmed}
         </p>
 
         {confirming ? (
@@ -45,18 +47,9 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
         ) : isConfirmed ? null : (
           <>
             <form onSubmit={handleUpdate} className="flex flex-wrap items-end gap-2">
-              <label className="label-print flex flex-col gap-1">
-                Kookdag
-                <input
-                  type="date"
-                  required
-                  value={cookDate}
-                  onChange={(e) => setCookDate(e.target.value)}
-                  className="field"
-                />
-              </label>
+              <DateField label={t.common.cookDate} isRequired value={cookDate} onChange={setCookDate} />
               <label className="label-print flex w-24 flex-col gap-1">
-                Porties
+                {t.common.servings}
                 <input
                   type="number"
                   required
@@ -69,13 +62,13 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
                 />
               </label>
               <button type="submit" disabled={update.isPending} className="btn">
-                Wijzigen
+                {t.batch.change}
               </button>
             </form>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <button type="button" onClick={() => setConfirming(true)} className="btn btn-primary">
-                Kookdag bevestigen
+                {t.common.confirmCooked}
               </button>
               <button
                 type="button"
@@ -83,10 +76,10 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
                 disabled={addToShopping.isPending || addToShopping.isSuccess}
                 className="link-action"
               >
-                {addToShopping.isSuccess ? 'Op de boodschappenlijst gezet' : 'Op de boodschappenlijst'}
+                {addToShopping.isSuccess ? t.batch.addedToShoppingList : t.batch.addToShoppingList}
               </button>
               <button type="button" onClick={handleCancel} className="link-action text-alert">
-                Annuleren
+                {t.batch.cancel}
               </button>
             </div>
           </>
@@ -94,7 +87,7 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
 
         {(update.isError || cancel.isError || addToShopping.isError) && (
           <p role="alert" className="error-text">
-            Dat is niet gelukt.
+            {t.common.failed}
           </p>
         )}
       </div>

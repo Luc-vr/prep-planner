@@ -1,9 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useI18n } from '../i18n/I18nContext'
 import { supabase } from '../lib/supabase'
+import { DisplaySection } from '../settings/DisplaySection'
 import { MealSlotsSection } from '../settings/MealSlotsSection'
 
 export function SettingsPage() {
   const queryClient = useQueryClient()
+  const { t } = useI18n()
 
   async function signOut() {
     await supabase.auth.signOut()
@@ -13,10 +16,11 @@ export function SettingsPage() {
 
   return (
     <div className="flex max-w-xl flex-col items-start gap-6">
-      <h1 className="page-title">Instellingen</h1>
+      <h1 className="page-title">{t.settings.title}</h1>
       <MealSlotsSection />
+      <DisplaySection />
       <button type="button" onClick={signOut} className="link-action">
-        Uitloggen
+        {t.settings.signOut}
       </button>
     </div>
   )

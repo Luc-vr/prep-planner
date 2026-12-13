@@ -1,5 +1,5 @@
 import { parseISODate } from './dates'
-import type { MealSlot } from './mealSlots'
+import { MEAL_SLOTS, type MealSlot } from './mealSlots'
 
 export type ContainerStatus = 'planned' | 'in_stock' | 'eaten' | 'discarded'
 
@@ -86,6 +86,39 @@ export function summarizePrepStock(
     group.containers.sort((a, b) => a.cookDate.localeCompare(b.cookDate))
   }
   return [...groups.values()].sort((a, b) => a.recipeName.localeCompare(b.recipeName))
+}
+
+export interface CookDateGroup {
+  cookDate: string
+  /** Scheduled containers in the order they will be eaten, then the free ones. */
+  containers: Container[]
+}
+
+/** Containers per cooking date, oldest cooking date first. */
+export function groupByCookDate(containers: readonly Container[]): CookDateGroup[] {
+  const groups = new Map<string, Container[]>()
+  for (const container of containers) {
+    const group = groups.get(container.cookDate) ?? []
+    group.push(container)
+    groups.set(container.cookDate, group)
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([cookDate, group]) => ({ cookDate, containers: group.sort(byMoment) }))
+}
+
+/** Earliest scheduled moment first; free containers last. */
+function byMoment(a: Container, b: Container): number {
+  if (a.scheduledDate === null) return b.scheduledDate === null ? 0 : 1
+  if (b.scheduledDate === null) return -1
+  return (
+    a.scheduledDate.localeCompare(b.scheduledDate) ||
+    slotIndex(a.mealSlot) - slotIndex(b.mealSlot)
+  )
+}
+
+function slotIndex(slot: MealSlot | null): number {
+  return slot === null ? MEAL_SLOTS.length : MEAL_SLOTS.indexOf(slot)
 }
 
 /**

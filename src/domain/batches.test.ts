@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { batchesAwaitingConfirmation, type Batch } from './batches'
+import { batchesAwaitingConfirmation, confirmationChange, type Batch } from './batches'
 
 function batch(id: string, cookDate: string, confirmedAt: string | null = null): Batch {
   return { id, recipeId: 'r', recipeName: 'Curry', cookDate, servings: 4, confirmedAt }
@@ -17,5 +17,25 @@ describe('batchesAwaitingConfirmation', () => {
       'early',
       'late',
     ])
+  })
+})
+
+describe('confirmationChange', () => {
+  it('keeps every container when the servings match', () => {
+    expect(confirmationChange(6, 6)).toEqual({ kind: 'same', count: 6 })
+  })
+
+  it('drops containers when fewer servings were made', () => {
+    expect(confirmationChange(6, 4)).toEqual({ kind: 'fewer', dropped: 2 })
+  })
+
+  it('adds containers when more servings were made', () => {
+    expect(confirmationChange(4, 7)).toEqual({ kind: 'more', added: 3 })
+  })
+
+  it('rejects servings below 1 or with decimals', () => {
+    expect(() => confirmationChange(4, 0)).toThrow(RangeError)
+    expect(() => confirmationChange(4, 2.5)).toThrow(RangeError)
+    expect(() => confirmationChange(4, Number.NaN)).toThrow(RangeError)
   })
 })

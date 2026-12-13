@@ -1,7 +1,10 @@
 import { useState, type SubmitEvent } from 'react'
+import { TapeLogo } from '../brand/TapeLogo'
+import { useI18n } from '../i18n/I18nContext'
 import { supabase } from '../lib/supabase'
 
 export function LoginScreen() {
+  const { t } = useI18n()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -19,8 +22,8 @@ export function LoginScreen() {
     if (error) {
       setError(
         error.code === 'invalid_credentials'
-          ? 'E-mailadres of wachtwoord klopt niet.'
-          : 'Inloggen is niet gelukt. Probeer het later opnieuw.',
+          ? t.auth.invalidCredentials
+          : t.auth.signInFailed,
       )
       setSubmitting(false)
     }
@@ -31,10 +34,15 @@ export function LoginScreen() {
       <form onSubmit={handleSubmit} className="board w-full max-w-sm rounded-[3px]">
         <div className="tape h-3 rounded-t-[3px]" />
         <div className="space-y-5 px-6 pt-5 pb-6">
-          <h1 className="page-title">Prep Planner</h1>
+          {/* As in the header: the tape logo stands in for "Prep", the hidden text keeps the full name. */}
+          <h1 className="page-title flex items-center gap-1.5">
+            <TapeLogo className="h-13 w-auto" />
+            <span className="sr-only">Prep </span>
+            Planner
+          </h1>
 
           <label className="label-print flex flex-col gap-1">
-            E-mailadres
+            {t.auth.email}
             <input
               type="email"
               autoComplete="email"
@@ -46,7 +54,7 @@ export function LoginScreen() {
           </label>
 
           <label className="label-print flex flex-col gap-1">
-            Wachtwoord
+            {t.auth.password}
             <input
               type="password"
               autoComplete="current-password"
@@ -64,7 +72,7 @@ export function LoginScreen() {
           )}
 
           <button type="submit" disabled={submitting} className="btn btn-primary w-full">
-            {submitting ? 'Bezig met inloggen…' : 'Inloggen'}
+            {submitting ? t.auth.signingIn : t.auth.signIn}
           </button>
         </div>
       </form>

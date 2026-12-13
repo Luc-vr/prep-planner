@@ -3,8 +3,8 @@
 /*
  * Visual world: the prep whiteboard on a restaurant kitchen wall.
  * Two voices: printed type (Barlow Semi Condensed) for everything the app
- * prints, marker (Patrick Hand SC) for what the user planned. Blue tape is
- * reserved for things you can press.
+ * prints, marker (Patrick Hand SC) for what the user planned. Tape (blue by
+ * default, the accent colour is a setting) is reserved for things you can press.
  */
 
 /* Self-hosted fonts (SIL Open Font License, see src/assets/fonts). */
@@ -106,13 +106,101 @@
   --color-tick: #23874a; /* green tick: eaten */
   --color-note: #ffe14d; /* sticky note */
   --color-highlight: #fff4b8; /* highlighter: today */
+  --color-field: #ffffff; /* inside of inputs and outlined buttons */
+  --color-on-tape: #ffffff; /* text on a filled strip of tape */
+  --color-note-ink: #1b1b1f; /* marker on a sticky note: stays dark in both themes */
+  --color-scrim: #1b1b1f; /* dims the page behind a dialog */
+}
+
+/* Light theme: the parts of the board that are not a single colour. */
+:root {
+  --frame-gradient: linear-gradient(180deg, #d9dcdf, #f1f2f3 30%, #c3c7cc 70%, #e4e6e8);
+  --board-sheen: #ffffff;
+  --board-top: #fdfdfc;
+  --board-bottom: #eff1f0;
+  --board-edge: #a9aeb4;
+}
+
+/*
+ * Dark theme: the same board after closing time, a dark glass board with
+ * light marker. Only the tokens change, so every bg-board, text-ink and so on
+ * follows by itself. ThemeProvider (and the script in index.html) set
+ * data-theme on <html>. Marker colours are lighter here to keep their contrast.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-board: #1c1f23;
+  --color-frame: #3a3f45;
+  --color-ink: #ecebe6;
+  --color-print: #b3b9c2;
+  --color-wiped: #80868f;
+  --color-rule: #33373d;
+  --color-tape: #6b9cf6;
+  --color-tape-dark: #8fb4f8;
+  --color-alert: #ff7a6e;
+  --color-tick: #5cc98a;
+  --color-note: #e8c93c;
+  --color-highlight: #3b3520;
+  --color-field: #15171a;
+  --color-on-tape: #0f1216;
+  --color-scrim: #000000;
+
+  --frame-gradient: linear-gradient(180deg, #2b2f34, #3a3f45 30%, #23272b 70%, #33373c);
+  --board-sheen: #262a2f;
+  --board-top: #202327;
+  --board-bottom: #181b1e;
+  --board-edge: #0e1012;
+}
+
+/*
+ * Accent colour: the tape, i.e. everything you can press. ThemeProvider (and
+ * the script in index.html) set data-accent on <html>. The attribute also
+ * works on any element, so the colour picker in the settings can show each
+ * option in its own colour. Every pair passes WCAG AA (4.5:1) on the board and
+ * with white (light) or near-black (dark) text on top.
+ */
+[data-accent="blue"] {
+  --color-tape: #2a64d4;
+  --color-tape-dark: #1f4fae;
+}
+[data-accent="teal"] {
+  --color-tape: #0b7477;
+  --color-tape-dark: #085a5c;
+}
+[data-accent="purple"] {
+  --color-tape: #6d42c7;
+  --color-tape-dark: #5631a6;
+}
+[data-accent="orange"] {
+  --color-tape: #b4530b;
+  --color-tape-dark: #8f4109;
+}
+[data-theme="dark"][data-accent="blue"],
+[data-theme="dark"] [data-accent="blue"] {
+  --color-tape: #6b9cf6;
+  --color-tape-dark: #8fb4f8;
+}
+[data-theme="dark"][data-accent="teal"],
+[data-theme="dark"] [data-accent="teal"] {
+  --color-tape: #3cc4c0;
+  --color-tape-dark: #6dd6d2;
+}
+[data-theme="dark"][data-accent="purple"],
+[data-theme="dark"] [data-accent="purple"] {
+  --color-tape: #a98bf5;
+  --color-tape-dark: #c2aef8;
+}
+[data-theme="dark"][data-accent="orange"],
+[data-theme="dark"] [data-accent="orange"] {
+  --color-tape: #f0a04b;
+  --color-tape-dark: #f5b977;
 }
 
 @layer base {
   html {
     color-scheme: light;
     /* The aluminium frame around the board. */
-    background: linear-gradient(180deg, #d9dcdf, #f1f2f3 30%, #c3c7cc 70%, #e4e6e8) fixed;
+    background: var(--frame-gradient) fixed;
   }
 
   body {
@@ -124,12 +212,26 @@
 
   ::selection {
     background: var(--color-note);
-    color: var(--color-ink);
+    color: var(--color-note-ink);
   }
 
   :focus-visible {
     outline: 3px solid var(--color-tape);
     outline-offset: 2px;
+  }
+
+  /*
+   * Tailwind v4 gives buttons the default arrow cursor. Everything you can
+   * press gets the hand, so no component has to remember cursor-pointer.
+   */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input:is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled),
+  label:has(input:is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled)),
+  ::-webkit-calendar-picker-indicator {
+    cursor: pointer;
   }
 
   input[type="checkbox"],
@@ -140,13 +242,18 @@
   }
 }
 
-/* The whiteboard surface: a faint sheen and the inner edge of the frame. */
-@utility board {
+/* The whiteboard surface with a faint sheen, edge to edge (the app shell). */
+@utility board-surface {
   background:
-    radial-gradient(1200px 500px at 20% 0%, #ffffff, transparent 70%),
-    linear-gradient(170deg, #fdfdfc, var(--color-board) 55%, #eff1f0);
+    radial-gradient(1200px 500px at 20% 0%, var(--board-sheen), transparent 70%),
+    linear-gradient(170deg, var(--board-top), var(--color-board) 55%, var(--board-bottom));
+}
+
+/* A separate sheet of whiteboard (dialogs, login): the surface plus the inner edge of the frame. */
+@utility board {
+  @apply board-surface;
   box-shadow:
-    inset 0 0 0 1px #a9aeb4,
+    inset 0 0 0 1px var(--board-edge),
     inset 0 2px 6px rgb(0 0 0 / 0.1);
 }
 
@@ -185,7 +292,7 @@
   padding: 0 0.875rem;
   border: 2px solid var(--color-tape);
   border-radius: 2px;
-  background-color: rgb(255 255 255 / 0.7);
+  background-color: color-mix(in srgb, var(--color-field) 70%, transparent);
   color: var(--color-tape);
   font-size: 0.875rem;
   font-weight: 700;
@@ -194,7 +301,7 @@
   white-space: nowrap;
   cursor: pointer;
   &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-tape) 8%, white);
+    background-color: color-mix(in srgb, var(--color-tape) 8%, var(--color-field));
   }
   &:disabled {
     opacity: 0.5;
@@ -204,7 +311,7 @@
 
 @utility btn-primary {
   background-color: var(--color-tape);
-  color: white;
+  color: var(--color-on-tape);
   &:hover:not(:disabled) {
     background-color: var(--color-tape-dark);
     border-color: var(--color-tape-dark);
@@ -245,7 +352,7 @@
   padding: 0.375rem 0.625rem;
   border: 2px solid color-mix(in srgb, var(--color-print) 55%, transparent);
   border-radius: 2px;
-  background-color: white;
+  background-color: var(--color-field);
   color: var(--color-ink);
   font-size: 1rem;
   font-weight: 500;

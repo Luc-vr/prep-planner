@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   effectiveStatus,
+  groupByCookDate,
   preselectDropped,
   summarizePrepStock,
   type Container,
@@ -78,5 +79,27 @@ describe('preselectDropped', () => {
     ]
     expect(preselectDropped(containers, 2)).toEqual(['free', 'new'])
     expect(preselectDropped(containers, 0)).toEqual([])
+  })
+})
+
+describe('groupByCookDate', () => {
+  it('groups per cooking date, oldest first', () => {
+    const groups = groupByCookDate([
+      container({ id: 'new', cookDate: '2026-12-12' }),
+      container({ id: 'old', cookDate: '2026-12-10' }),
+      container({ id: 'new2', cookDate: '2026-12-12' }),
+    ])
+    expect(groups.map((group) => group.cookDate)).toEqual(['2026-12-10', '2026-12-12'])
+    expect(groups[1].containers.map((c) => c.id)).toEqual(['new', 'new2'])
+  })
+
+  it('orders scheduled containers by date and meal slot, free ones last', () => {
+    const groups = groupByCookDate([
+      container({ id: 'free' }),
+      container({ id: 'dinner14', scheduledDate: '2026-12-14', mealSlot: 'dinner' }),
+      container({ id: 'lunch14', scheduledDate: '2026-12-14', mealSlot: 'lunch' }),
+      container({ id: 'lunch13', scheduledDate: '2026-12-13', mealSlot: 'lunch' }),
+    ])
+    expect(groups[0].containers.map((c) => c.id)).toEqual(['lunch13', 'lunch14', 'dinner14', 'free'])
   })
 })

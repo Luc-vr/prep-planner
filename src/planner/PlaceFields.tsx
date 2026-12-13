@@ -1,5 +1,7 @@
+import { DateField } from '../components/DateField'
+import { Select } from '../components/Select'
 import type { MealSlot } from '../domain/mealSlots'
-import { mealSlotLabels } from '../ui/labels'
+import { useI18n } from '../i18n/I18nContext'
 
 interface PlaceFieldsProps {
   date: string
@@ -12,28 +14,24 @@ interface PlaceFieldsProps {
 
 /** A date and a meal slot: where a container is scheduled. */
 export function PlaceFields({ date, mealSlot, slots, onChange, optional = false }: PlaceFieldsProps) {
+  const { t } = useI18n()
   return (
     <span className="flex flex-wrap gap-2">
-      <input
-        type="date"
-        required={!optional}
-        aria-label="Datum"
+      <DateField
+        label={t.place.date}
+        hideLabel
+        isRequired={!optional}
+        clearable={optional}
         value={date}
-        onChange={(e) => onChange(e.target.value, mealSlot)}
-        className="field"
+        onChange={(next) => onChange(next, mealSlot)}
       />
-      <select
-        aria-label="Maaltijdmoment"
+      <Select
+        label={t.place.mealSlot}
+        hideLabel
         value={mealSlot}
-        onChange={(e) => onChange(date, e.target.value as MealSlot)}
-        className="field"
-      >
-        {slots.map((slot) => (
-          <option key={slot} value={slot}>
-            {mealSlotLabels[slot]}
-          </option>
-        ))}
-      </select>
+        onChange={(next) => onChange(date, next)}
+        options={slots.map((slot) => ({ value: slot, label: t.mealSlots[slot] }))}
+      />
     </span>
   )
 }

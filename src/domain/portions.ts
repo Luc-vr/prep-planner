@@ -35,21 +35,32 @@ const quarterGlyphs = ['', '¼', '½', '¾']
 /** Units you count rather than weigh: shown in quarters, like ¼ onion or ½ tsp. */
 const countedUnits: ReadonlySet<IngredientUnit> = new Set(['piece', 'tbsp', 'tsp'])
 
-const decimalFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
-const wholeFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 })
+// Creating an Intl.NumberFormat is relatively slow, so keep one per locale and precision.
+const numberFormats = new Map<string, Intl.NumberFormat>()
+
+function numberFormat(locale: string, fractionDigits: number): Intl.NumberFormat {
+  const key = `${locale}/${fractionDigits}`
+  let format = numberFormats.get(key)
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { maximumFractionDigits: fractionDigits })
+    numberFormats.set(key, format)
+  }
+  return format
+}
 
 /**
  * Formats an amount for display, without the unit. Only display is rounded;
  * stored amounts stay exact.
  * - Pieces, tablespoons and teaspoons are rounded to the nearest quarter
  *   ("¼", "1½"), with ¼ as the minimum.
- * - Grams and millilitres are whole numbers, with one decimal below 10 ("2,5").
+ * - Grams and millilitres are whole numbers, with one decimal below 10
+ *   ("2,5" in Dutch, "2.5" in English).
  */
-export function formatAmount(amount: number, unit: IngredientUnit): string {
+export function formatAmount(amount: number, unit: IngredientUnit, locale = 'nl-NL'): string {
   if (countedUnits.has(unit)) {
     const quarters = Math.max(1, Math.round(amount * 4))
     const whole = Math.floor(quarters / 4)
     return `${whole > 0 ? whole : ''}${quarterGlyphs[quarters % 4]}`
   }
-  return amount < 10 ? decimalFormat.format(amount) : wholeFormat.format(amount)
+  return numberFormat(locale, amount < 10 ? 1 : 0).format(amount)
 }

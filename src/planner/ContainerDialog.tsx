@@ -2,8 +2,8 @@ import { useState, type SubmitEvent } from 'react'
 import { Modal } from '../components/Modal'
 import { effectiveStatus, type Container } from '../domain/containers'
 import type { MealSlot } from '../domain/mealSlots'
+import { useI18n } from '../i18n/I18nContext'
 import { useChangeContainer } from '../lib/planning'
-import { containerStatusLabels, formatDay, formatPlace } from '../ui/labels'
 import { PlaceFields } from './PlaceFields'
 
 interface ContainerDialogProps {
@@ -16,6 +16,7 @@ interface ContainerDialogProps {
 
 /** One container: move it, put it back in stock as free, or discard it. */
 export function ContainerDialog({ container, slots, slotTimes, now, onClose }: ContainerDialogProps) {
+  const { t, format } = useI18n()
   const change = useChangeContainer()
   const status = effectiveStatus(container, slotTimes, now)
   const [date, setDate] = useState(container.scheduledDate ?? '')
@@ -30,8 +31,8 @@ export function ContainerDialog({ container, slots, slotTimes, now, onClose }: C
     <Modal title={container.recipeName} onClose={onClose}>
       <div className="space-y-4">
         <p className="font-medium text-print">
-          Gekookt op {formatDay(container.cookDate)} · {formatPlace(container.scheduledDate, container.mealSlot)} ·{' '}
-          {containerStatusLabels[status]}
+          {t.container.cookedOn(format.day(container.cookDate))} ·{' '}
+          {format.place(container.scheduledDate, container.mealSlot)} · {t.containerStatus[status]}
         </p>
 
         {status !== 'discarded' && (
@@ -46,7 +47,7 @@ export function ContainerDialog({ container, slots, slotTimes, now, onClose }: C
               }}
             />
             <button type="submit" disabled={change.isPending} className="btn btn-primary">
-              {container.scheduledDate ? 'Verplaatsen' : 'Inplannen'}
+              {container.scheduledDate ? t.container.move : t.common.schedule}
             </button>
           </form>
         )}
@@ -58,7 +59,7 @@ export function ContainerDialog({ container, slots, slotTimes, now, onClose }: C
               onClick={() => change.mutate({ kind: 'unschedule', id: container.id }, { onSuccess: onClose })}
               className="link-action"
             >
-              Terug naar voorraad (vrij)
+              {t.container.unschedule}
             </button>
           )}
           {/* Containers of an unconfirmed batch change through the batch itself. */}
@@ -68,14 +69,14 @@ export function ContainerDialog({ container, slots, slotTimes, now, onClose }: C
               onClick={() => change.mutate({ kind: 'discard', id: container.id }, { onSuccess: onClose })}
               className="link-action text-alert"
             >
-              Weggooien
+              {t.container.discard}
             </button>
           )}
         </div>
 
         {change.isError && (
           <p role="alert" className="error-text">
-            Dat is niet gelukt.
+            {t.common.failed}
           </p>
         )}
       </div>

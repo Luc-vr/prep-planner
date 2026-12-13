@@ -1,6 +1,9 @@
 import { useState, type SubmitEvent } from 'react'
+import { DateField } from '../components/DateField'
 import { Modal } from '../components/Modal'
+import { Select } from '../components/Select'
 import type { MealSlot } from '../domain/mealSlots'
+import { useI18n } from '../i18n/I18nContext'
 import { usePlanBatch } from '../lib/planning'
 import { useRecipes } from '../lib/recipes'
 import { PlaceFields } from './PlaceFields'
@@ -28,6 +31,7 @@ function resize(assignments: Assignment[], length: number, mealSlot: MealSlot): 
 
 /** Plan a batch: recipe, cooking date, servings, and where each serving goes. */
 export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: PlanBatchDialogProps) {
+  const { t } = useI18n()
   const { data: recipes = [] } = useRecipes()
   const active = recipes.filter((recipe) => recipe.archivedAt === null)
   const plan = usePlanBatch()
@@ -76,38 +80,21 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
   }
 
   return (
-    <Modal title="Bereiding plannen" onClose={onClose}>
+    <Modal title={t.planner.planBatch} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="label-print flex flex-col gap-1">
-          Recept
-          <select
-            required
-            value={recipeId}
-            onChange={(e) => changeRecipe(e.target.value)}
-            className="field"
-          >
-            <option value="">Kies een recept</option>
-            {active.map((recipe) => (
-              <option key={recipe.id} value={recipe.id}>
-                {recipe.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label={t.planBatch.recipe}
+          placeholder={t.planBatch.chooseRecipe}
+          isRequired
+          value={recipeId}
+          onChange={changeRecipe}
+          options={active.map((recipe) => ({ value: recipe.id, label: recipe.name }))}
+        />
 
         <div className="flex flex-wrap gap-4">
-          <label className="label-print flex flex-col gap-1">
-            Kookdag
-            <input
-              type="date"
-              required
-              value={cookDate}
-              onChange={(e) => setCookDate(e.target.value)}
-              className="field"
-            />
-          </label>
+          <DateField label={t.common.cookDate} isRequired value={cookDate} onChange={setCookDate} />
           <label className="label-print flex w-24 flex-col gap-1">
-            Porties
+            {t.common.servings}
             <input
               type="number"
               required
@@ -122,12 +109,12 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">Porties inplannen</legend>
-          <p className="text-sm text-print">Laat de datum leeg voor een vrij bakje in de voorraad.</p>
+          <legend className="mb-1 text-[0.8rem] font-bold tracking-[0.08em] uppercase">{t.planBatch.scheduleServings}</legend>
+          <p className="text-sm text-print">{t.planBatch.leaveEmpty}</p>
           {assignments.map((item, index) => (
             // The rows only change at the end, so the index is a stable key here.
             <div key={index} className="flex flex-wrap items-center gap-2">
-              <span className="label-print w-16">Portie {index + 1}</span>
+              <span className="label-print w-20">{t.planBatch.serving(index + 1)}</span>
               <PlaceFields
                 optional
                 date={item.date}
@@ -145,16 +132,16 @@ export function PlanBatchDialog({ today, slots, initialRecipeId, onClose }: Plan
             checked={addToShoppingList}
             onChange={(e) => setAddToShoppingList(e.target.checked)}
           />
-          Ingrediënten op de boodschappenlijst zetten
+          {t.planBatch.addToShoppingList}
         </label>
 
         <div className="flex items-center gap-4">
           <button type="submit" disabled={plan.isPending} className="btn btn-primary">
-            {plan.isPending ? 'Plannen…' : 'Plannen'}
+            {plan.isPending ? t.planBatch.planning : t.planBatch.plan}
           </button>
           {plan.isError && (
             <p role="alert" className="error-text">
-              Plannen is niet gelukt.
+              {t.planBatch.planFailed}
             </p>
           )}
         </div>
