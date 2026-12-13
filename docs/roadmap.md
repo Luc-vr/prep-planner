@@ -93,6 +93,7 @@ The steps that only guests see come first, and `AuthGate` switches to guest acco
 
 - [x] Add the ingredients of a batch to the shopping list only once, and scale its unchecked items when the servings change
 - [x] Shopping list: checking off and removing show right away (optimistic updates), also on a slow connection
+- [x] Shopping list: clear all checked-off items at once
 
 ## Decisions
 

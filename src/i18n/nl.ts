@@ -230,6 +230,7 @@ export const nl = {
     howMuch: 'Hoeveel',
     add: 'Toevoegen',
     addFailed: 'Toevoegen is niet gelukt.',
+    clearChecked: 'Afgevinkte items wissen',
   },
   settings: {
     title: 'Instellingen',

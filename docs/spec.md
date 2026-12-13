@@ -74,7 +74,7 @@ The app's UI is in Dutch by default and can be switched to English in the settin
 - You can add items manually. If the name matches an ingredient, the item is linked to it and added up. Otherwise it stays free text, such as toilet paper.
 - From a batch, the ingredients × the number of servings are added.
 - An ingredient that is already on the list is added up instead of shown twice.
-- Checked-off items are automatically removed from the list one day after being checked off.
+- Checked-off items are automatically removed from the list one day after being checked off. You can also clear them right away.
 
 # V2
 
@@ -161,7 +161,7 @@ The app has a main navigation with four sections: Planner, Recipes (*Recepten*),
 ### 6. Shopping list
 
 - **Shows:** all items, with ingredients added up and shown with their unit. Checked-off items are shown struck through until they disappear after a day.
-- **Actions:** add an item with suggestions from the ingredient list, check and uncheck items, and delete an item.
+- **Actions:** add an item with suggestions from the ingredient list, check and uncheck items, delete an item, and clear all checked-off items at once.
 
 ### 7. Settings
 

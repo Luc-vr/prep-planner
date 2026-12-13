@@ -226,6 +226,7 @@ export const en: Messages = {
     howMuch: 'Amount',
     add: 'Add',
     addFailed: 'Adding did not work.',
+    clearChecked: 'Clear checked-off items',
   },
   settings: {
     title: 'Settings',

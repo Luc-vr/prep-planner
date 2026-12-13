@@ -11,6 +11,8 @@ export function ShoppingPage() {
   const remove = useDeleteShoppingItems()
 
   const lines = groupShoppingItems(items ?? [])
+  // Derived from the lines on every render; no state of its own needed.
+  const checkedIds = lines.filter((line) => line.checked).flatMap((line) => line.itemIds)
 
   return (
     <div className="max-w-2xl space-y-5">
@@ -55,6 +57,11 @@ export function ShoppingPage() {
             </li>
           ))}
         </ul>
+      )}
+      {checkedIds.length > 0 && (
+        <button type="button" onClick={() => remove.mutate(checkedIds)} className="link-action">
+          {t.shopping.clearChecked}
+        </button>
       )}
       {(setChecked.isError || remove.isError) && (
         <p role="alert" className="error-text">
