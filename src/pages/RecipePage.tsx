@@ -1,5 +1,6 @@
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icon'
+import { parseServings } from '../domain/portions'
 import { useI18n } from '../i18n/I18nContext'
 import { useRecipe } from '../lib/recipes'
 import { RecipeActions } from '../recipes/RecipeActions'
@@ -10,6 +11,9 @@ import { RecipePhoto } from '../recipes/RecipePhoto'
 export function RecipePage() {
   // The :id part of the route /recipes/:id. The route always has one.
   const { id = '' } = useParams()
+  // ?servings=6 opens the recipe for that many servings, e.g. from a cooking day.
+  const [searchParams] = useSearchParams()
+  const initialServings = parseServings(searchParams.get('servings')) ?? undefined
   const { t } = useI18n()
   const { data: recipe, isPending, isError } = useRecipe(id)
 
@@ -61,8 +65,8 @@ export function RecipePage() {
       />
       {recipe.archivedAt && <p className="font-bold text-print">{t.recipe.isArchived}</p>}
 
-      {/* key: a different recipe gets a fresh component, so the servings start over. */}
-      <RecipeIngredients key={recipe.id} recipe={recipe} />
+      {/* key: a different recipe or ?servings= gets a fresh component, so the servings start over. */}
+      <RecipeIngredients key={`${recipe.id}:${initialServings}`} recipe={recipe} initialServings={initialServings} />
 
       {recipe.steps.length > 0 && (
         <section className="space-y-2">

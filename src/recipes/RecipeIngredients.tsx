@@ -6,16 +6,20 @@ import { useI18n } from '../i18n/I18nContext'
 
 interface RecipeIngredientsProps {
   recipe: Recipe
+  /** Start at this number of servings instead of the one the recipe was entered for. */
+  initialServings?: number
 }
 
 /**
  * The ingredient list of a recipe, scaled to a number of servings you can
- * change. It starts at the servings the recipe was entered for. The chosen
- * number is only for viewing and is not saved.
+ * change. It starts at the servings the recipe was entered for, unless told
+ * otherwise. The chosen number is only for viewing and is not saved.
  */
-export function RecipeIngredients({ recipe }: RecipeIngredientsProps) {
+export function RecipeIngredients({ recipe, initialServings }: RecipeIngredientsProps) {
   const { t, format } = useI18n()
-  const [servings, setServings] = useState(recipe.servings)
+  // The prop only sets the starting value: later changes to it are ignored,
+  // which is why the parent gives this component a new key when it changes.
+  const [servings, setServings] = useState(initialServings ?? recipe.servings)
 
   return (
     <section className="space-y-3">

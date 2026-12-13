@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, forServings, toEditableAmount, toPerServing } from './portions'
+import { formatAmount, forServings, parseServings, toEditableAmount, toPerServing } from './portions'
 
 describe('toPerServing', () => {
   it('divides the amount by the number of servings', () => {
@@ -78,5 +78,17 @@ describe('toEditableAmount', () => {
 
   it('keeps real decimals', () => {
     expect(toEditableAmount(0.125, 2)).toBe(0.25)
+  })
+})
+
+describe('parseServings', () => {
+  it('reads a whole number of at least 1', () => {
+    expect(parseServings('6')).toBe(6)
+  })
+
+  it('returns null for anything else', () => {
+    for (const text of [null, '', '0', '-2', '1.5', 'abc', '3x']) {
+      expect(parseServings(text)).toBeNull()
+    }
   })
 })

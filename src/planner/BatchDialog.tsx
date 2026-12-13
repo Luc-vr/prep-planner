@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import { Link } from 'react-router'
 import { DateField } from '../components/DateField'
 import { Modal } from '../components/Modal'
 import type { Batch } from '../domain/batches'
@@ -44,6 +45,10 @@ export function BatchDialog({ batch, startConfirming = false, onClose }: BatchDi
           {format.longDay(batch.cookDate)} · {t.common.servingCount(batch.servings)} ·{' '}
           {isConfirmed ? t.batch.confirmed : t.batch.notConfirmed}
         </p>
+        {/* The recipe with the amounts for this batch: what you need on the cooking day. */}
+        <Link to={`/recipes/${batch.recipeId}?servings=${batch.servings}`} className="link-action">
+          {t.batch.viewRecipe(batch.servings)}
+        </Link>
 
         {confirming ? (
           <ConfirmBatchForm batch={batch} onDone={onClose} />

@@ -167,6 +167,7 @@ export const nl = {
     confirmed: 'bevestigd',
     notConfirmed: 'nog niet bevestigd',
     change: 'Wijzigen',
+    viewRecipe: (servings: number) => `Recept voor ${count(servings, 'portie', 'porties')}`,
     addToShoppingList: 'Op de boodschappenlijst',
     addedToShoppingList: 'Op de boodschappenlijst gezet',
     cancel: 'Annuleren',

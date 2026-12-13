@@ -10,6 +10,16 @@ function assertValidServings(servings: number) {
  * Converts an amount from a recipe for `servings` servings to a single serving.
  * Recipes are stored per serving (see docs/spec.md: "Entering recipes").
  */
+/**
+ * A number of servings from text, such as a URL parameter: a whole number of
+ * at least 1, or null when the text is not one.
+ */
+export function parseServings(text: string | null): number | null {
+  if (text === null || !/^\d+$/.test(text)) return null
+  const servings = Number(text)
+  return servings >= 1 ? servings : null
+}
+
 export function toPerServing(amount: number, servings: number): number {
   assertValidServings(servings)
   return amount / servings
