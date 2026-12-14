@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
 import { SegmentedControl } from '../components/SegmentedControl'
 import { effectiveStatus } from '../domain/containers'
@@ -13,11 +14,13 @@ interface FillSlotDialogProps {
   slots: MealSlot[]
   slotTimes: Record<MealSlot, string>
   now: Date
+  /** Plan a new batch when there is nothing free, with its first serving on this day and meal slot. */
+  onPlanBatch: (mealSlot: MealSlot) => void
   onClose: () => void
 }
 
 /** Schedule a free container on a day: first choose the meal slot, then the container. */
-export function FillSlotDialog({ date, slots, slotTimes, now, onClose }: FillSlotDialogProps) {
+export function FillSlotDialog({ date, slots, slotTimes, now, onPlanBatch, onClose }: FillSlotDialogProps) {
   const { t, format } = useI18n()
   // The prop only sets the starting value; after that the choice is this dialog's own state.
   const [mealSlot, setMealSlot] = useState<MealSlot>(() => defaultMealSlot(slots))
@@ -41,7 +44,13 @@ export function FillSlotDialog({ date, slots, slotTimes, now, onClose }: FillSlo
       {isPending ? (
         <p className="text-print">{t.common.loading}</p>
       ) : free.length === 0 ? (
-        <p className="text-print">{t.fillSlot.noFree}</p>
+        <div className="space-y-4">
+          <p className="text-print">{t.fillSlot.noFree}</p>
+          <button type="button" onClick={() => onPlanBatch(mealSlot)} className="btn btn-primary">
+            <Icon name="plus" size={16} strokeWidth={3} />
+            {t.planner.planBatch}
+          </button>
+        </div>
       ) : (
         <ul className="divide-y-2 divide-rule">
           {free.map((container) => (

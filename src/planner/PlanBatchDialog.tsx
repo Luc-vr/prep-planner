@@ -17,6 +17,8 @@ interface PlanBatchDialogProps {
   /** Starting values, e.g. when planning an earlier batch again. */
   initialCookDate?: string
   initialServings?: number
+  /** Where the first serving goes, e.g. when planning from an empty meal slot. */
+  initialAssignment?: Assignment
   onClose: () => void
 }
 
@@ -40,6 +42,7 @@ export function PlanBatchDialog({
   initialRecipeId,
   initialCookDate,
   initialServings = 4,
+  initialAssignment,
   onClose,
 }: PlanBatchDialogProps) {
   const { t } = useI18n()
@@ -51,7 +54,9 @@ export function PlanBatchDialog({
   const [recipeId, setRecipeId] = useState(initialRecipeId ?? '')
   const [cookDate, setCookDate] = useState(initialCookDate ?? today)
   const [servings, setServings] = useState(String(initialServings))
-  const [assignments, setAssignments] = useState(() => resize([], initialServings, defaultSlot))
+  const [assignments, setAssignments] = useState(() =>
+    resize(initialAssignment ? [initialAssignment] : [], initialServings, defaultSlot),
+  )
   const [addToShoppingList, setAddToShoppingList] = useState(true)
 
   // Keeping assignments in step with servings happens in the event handler

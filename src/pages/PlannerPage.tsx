@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { batchesAwaitingConfirmation, planAgainDate, type Batch } from '../domain/batches'
 import type { Container } from '../domain/containers'
 import { addDays, isISODate, isoWeek, startOfWeek, toISODate } from '../domain/dates'
-import { slotTimesOf } from '../domain/mealSlots'
+import { slotTimesOf, type MealSlot } from '../domain/mealSlots'
 import { useI18n } from '../i18n/I18nContext'
 import { useMealSlotSettings } from '../lib/mealSlots'
 import { useBatchesInRange, useScheduledContainers, useUnconfirmedBatches } from '../lib/planning'
@@ -24,7 +24,13 @@ import { useNow } from '../ui/useNow'
  * impossible to have two open at once, or a dialog without its data.
  */
 type OpenDialog =
-  | { kind: 'plan'; recipeId?: string; cookDate?: string; servings?: number }
+  | {
+      kind: 'plan'
+      recipeId?: string
+      cookDate?: string
+      servings?: number
+      firstServing?: { date: string; mealSlot: MealSlot }
+    }
   | { kind: 'batch'; batch: Batch; startConfirming?: boolean }
   | { kind: 'container'; container: Container }
   | { kind: 'fill'; date: string }
@@ -173,6 +179,7 @@ export function PlannerPage() {
           initialRecipeId={dialog.recipeId}
           initialCookDate={dialog.cookDate}
           initialServings={dialog.servings}
+          initialAssignment={dialog.firstServing}
           onClose={closeDialog}
         />
       )}
@@ -207,6 +214,14 @@ export function PlannerPage() {
           slots={slotNames}
           slotTimes={slotTimes}
           now={now}
+          // Nothing free to schedule: plan a batch instead, cooked by that day at the latest.
+          onPlanBatch={(mealSlot) =>
+            setDialog({
+              kind: 'plan',
+              cookDate: dialog.date < today ? dialog.date : today,
+              firstServing: { date: dialog.date, mealSlot },
+            })
+          }
           onClose={closeDialog}
         />
       )}
