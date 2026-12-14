@@ -57,6 +57,7 @@ export const en: Messages = {
     title: 'Account',
     guest: 'You are using a guest account.',
     guestNoticeLabel: 'Guest account',
+    dismissGuestNotice: 'Close notice',
     guestNotice: 'You are using a guest account. Your data only lives on this device: if you clear the browser data or switch devices, it is gone.',
     signedInAs: (email: string) => `Signed in as ${email}`,
     signOut: 'Sign out',

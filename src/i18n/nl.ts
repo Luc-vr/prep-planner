@@ -58,6 +58,7 @@ export const nl = {
     title: 'Account',
     guest: 'Je gebruikt een gastaccount.',
     guestNoticeLabel: 'Gastaccount',
+    dismissGuestNotice: 'Melding sluiten',
     guestNotice: 'Je gebruikt een gastaccount. Je gegevens staan alleen op dit apparaat: wis je de browsergegevens of wissel je van apparaat, dan ben je ze kwijt.',
     signedInAs: (email: string) => `Ingelogd als ${email}`,
     signOut: 'Uitloggen',
